@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoDEP - Кейсы</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Do<span>DEP</span></div>
+        <div class="nav">
+            <a href="index.html" class="nav-btn">🏠 Главная</a>
+            <a href="games.html" class="nav-btn">🎮 Игры</a>
+            <a href="cases.html" class="nav-btn active">📦 Кейсы</a>
+        </div>
+        <div class="balances">
+            <div class="badge">★ <span id="bal-stars">0</span></div>
+        </div>
+    </header>
+
+    <div class="cases-container">
+        <h2>Новый год</h2>
+        <div class="cases-grid">
+            <div class="case-card" onclick="openCase(35)">
+                <div class="case-img">🎅</div>
+                <h3>Снеговики</h3>
+                <div class="price">35 ★</div>
+            </div>
+            <div class="case-card" onclick="openCase(44)">
+                <div class="case-img">❄️</div>
+                <h3>Мороз</h3>
+                <div class="price">44 ★</div>
+            </div>
+            <div class="case-card" onclick="openCase(65)">
+                <div class="case-img">🧊</div>
+                <h3>Снежок</h3>
+                <div class="price">65 ★</div>
+            </div>
+            <div class="case-card" onclick="openCase(150)">
+                <div class="case-img">🎄</div>
+                <h3>Снег</h3>
+                <div class="price">150 ★</div>
+            </div>
+            <div class="case-card" onclick="openCase(160)">
+                <div class="case-img">🎅</div>
+                <h3>Санта</h3>
+                <div class="price">160 ★</div>
+            </div>
+            <div class="case-card" onclick="openCase(175)">
+                <div class="case-img">🍬</div>
+                <h3>Леденцы</h3>
+                <div class="price">175 ★</div>
+            </div>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
