@@ -1,0 +1,78 @@
+:root {
+    --bg: #121420; --panel: #1c1f2e; --primary: #6c5ce7; --text: #fff; --gold: #feca57;
+    --green: #00b894; --red: #ff7675;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+/* Шапка */
+header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--panel); border-bottom: 1px solid #2a2e42; position: sticky; top: 0; z-index: 50; }
+.logo { font-size: 24px; font-weight: 900; font-style: italic; }
+.logo span { color: var(--primary); }
+.nav { display: flex; gap: 10px; }
+.nav-btn { background: transparent; border: none; color: #8b8e9d; font-size: 16px; padding: 8px 16px; border-radius: 8px; cursor: pointer; text-decoration: none; transition: 0.2s; }
+.nav-btn.active, .nav-btn:hover { background: #2a2e42; color: white; }
+.badge { background: #2a2e42; padding: 8px 12px; border-radius: 20px; color: var(--gold); font-weight: bold; }
+
+/* Баннер */
+.banner-container { padding: 20px; max-width: 1200px; margin: 0 auto; }
+.main-banner { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(135deg, #2b2e4a, #1c1f2e); padding: 40px; border-radius: 16px; border: 1px solid #3a3f57; }
+.banner-text h2 { font-size: 32px; margin-bottom: 10px; }
+.banner-text p { color: #8b8e9d; margin-bottom: 20px; }
+.banner-img { font-size: 80px; }
+.btn { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; }
+.btn:hover { background: #5b4bc4; }
+
+/* Мини-блоки */
+.mini-blocks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 0 20px; max-width: 1200px; margin: 0 auto 20px; }
+.mini-card { background: var(--panel); padding: 15px; border-radius: 12px; position: relative; border: 1px solid #2a2e42; }
+.mini-card h4 { color: var(--primary); font-size: 18px; margin-bottom: 5px; }
+.mini-card p { font-size: 13px; color: #8b8e9d; }
+.mini-card span { position: absolute; right: 15px; top: 15px; font-size: 24px; }
+
+/* LIVE Лента */
+.live-section { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+.live-header { display: flex; align-items: center; gap: 8px; font-weight: bold; margin-bottom: 10px; color: var(--green); }
+.live-dot { width: 10px; height: 10px; background: var(--green); border-radius: 50%; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+.live-feed { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; }
+.live-item { background: var(--panel); padding: 10px 15px; border-radius: 10px; display: flex; align-items: center; gap: 10px; min-width: 150px; border: 1px solid #2a2e42; }
+.live-item .avatar { font-size: 20px; }
+.live-info { display: flex; flex-direction: column; }
+.live-info b { font-size: 14px; }
+.live-info span { font-size: 12px; color: var(--gold); }
+
+/* Игры */
+.section-title { font-size: 22px; font-weight: bold; margin: 20px auto 15px; max-width: 1200px; padding: 0 20px; }
+.filters { display: flex; gap: 10px; padding: 0 20px; max-width: 1200px; margin: 0 auto 20px; overflow-x: auto; }
+.filter-btn { background: var(--panel); border: 1px solid #2a2e42; color: #8b8e9d; padding: 8px 16px; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+.filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; padding: 0 20px; max-width: 1200px; margin: 0 auto; }
+.game-card { border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: 0.2s; box-shadow: inset 0 0 20px rgba(0,0,0,0.3); position: relative; overflow: hidden; }
+.game-card:hover { transform: translateY(-5px); }
+.game-card .icon { font-size: 40px; margin-bottom: 10px; }
+.game-card h3 { font-size: 16px; }
+
+/* Кейсы */
+.cases-container { padding: 20px; max-width: 1200px; margin: 0 auto; }
+.cases-container h2 { margin-bottom: 20px; }
+.cases-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.case-card { background: var(--panel); border-radius: 16px; padding: 20px; text-align: center; cursor: pointer; border: 1px solid #2a2e42; transition: 0.2s; }
+.case-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+.case-img { font-size: 60px; margin-bottom: 15px; }
+.case-card h3 { font-size: 16px; margin-bottom: 10px; }
+.case-card .price { background: #121420; display: inline-block; padding: 5px 15px; border-radius: 20px; color: var(--gold); font-weight: bold; }
+
+/* Модалка */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center; }
+.modal.active { display: flex; }
+.modal-content { background: var(--panel); padding: 30px; border-radius: 16px; width: 90%; max-width: 500px; position: relative; text-align: center; }
+.close-btn { position: absolute; top: 15px; right: 15px; background: none; border: none; color: white; font-size: 20px; cursor: pointer; }
+
+/* Мобильная адаптация */
+@media (max-width: 768px) {
+    .mini-blocks { grid-template-columns: repeat(2, 1fr); }
+    .main-banner { flex-direction: column; text-align: center; gap: 20px; }
+    .nav { display: none; } /* На мобилках скроем верхнее меню, чтобы не мешало */
+}
