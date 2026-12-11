@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoDEP - Игры</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Do<span>DEP</span></div>
+        <div class="nav">
+            <a href="index.html" class="nav-btn">🏠 Главная</a>
+            <a href="games.html" class="nav-btn active">🎮 Игры</a>
+            <a href="cases.html" class="nav-btn">📦 Кейсы</a>
+        </div>
+        <div class="balances">
+            <div class="badge">★ <span id="bal-stars">0</span></div>
+        </div>
+    </header>
+
+    <div class="section-title">Игры</div>
+    
+    <!-- Фильтры -->
+    <div class="filters">
+        <button class="filter-btn active">Все 12</button>
+        <button class="filter-btn">Краш 5</button>
+        <button class="filter-btn">Подарки 5</button>
+        <button class="filter-btn">Карты 1</button>
+    </div>
+
+    <div class="games-grid">
+        <div class="game-card" style="background: linear-gradient(#ff4b1f, #ff9068);" onclick="openGame('Апгрейд')">
+            <div class="icon">🛡️</div><h3>Апгрейд</h3>
+        </div>
+        <div class="game-card" style="background: linear-gradient(#8E2DE2, #4A00E0);" onclick="openGame('Шторм')">
+            <div class="icon">🔮</div><h3>Шторм</h3>
+        </div>
+        <div class="game-card" style="background: linear-gradient(#00b09b, #96c93d);" onclick="openGame('Ракетка')">
+            <div class="icon">🚀</div><h3>Ракетка</h3>
+        </div>
+        <div class="game-card" style="background: linear-gradient(#f12711, #f5af19);" onclick="openGame('Рейс')">
+            <div class="icon">✈️</div><h3>Рейс</h3>
+        </div>
+        <div class="game-card" style="background: linear-gradient(#56ab2f, #a8e063);" onclick="openGame('Коровка')">
+            <div class="icon">🐄</div><h3>Коровка</h3>
+        </div>
+        <div class="game-card" style="background: linear-gradient(#614385, #516395);" onclick="openGame('Мины')">
+            <div class="icon">💣</div><h3>Мины</h3>
+        </div>
+    </div>
+
+    <!-- Модальное окно -->
+    <div id="game-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeGame()">✖</button>
+            <h2 id="modal-title">Игра</h2>
+            <div id="modal-body">Загрузка...</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
