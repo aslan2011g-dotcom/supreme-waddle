@@ -3,348 +3,351 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DoDEP - Telegram Mini App</title>
+    <title>DoDEP</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg-color: #121420;
-            --panel-bg: #1c1f2e;
+            --bg: #121420;
+            --panel: #1c1f2e;
+            --panel-2: #2a2e42;
             --primary: #6c5ce7;
-            --text-main: #ffffff;
-            --text-muted: #8b8e9d;
-            --cell-bg: #2b2f42;
+            --primary-hover: #5b4bc4;
+            --text: #ffffff;
+            --muted: #8b8e9d;
+            --cell: #2b2f42;
             --cell-hover: #3a3f57;
-            --success: #00b894;
+            --safe: #00b894;
             --danger: #ff7675;
+            --gold: #feca57;
+            --green: #55efc4;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        /* Шапка */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px 20px;
-            background-color: var(--panel-bg);
-            border-bottom: 1px solid #2a2e42;
-        }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--panel); border-bottom: 1px solid var(--panel-2); position: sticky; top: 0; z-index: 50; }
         .logo { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: 1px; }
         .logo span { color: var(--primary); }
-        .nav-tabs { display: flex; gap: 10px; }
-        .nav-btn { background: transparent; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 8px 16px; border-radius: 8px; }
-        .nav-btn.active { background: #2a2e42; color: white; }
-        
-        .balances { display: flex; gap: 10px; }
-        .balance-badge { background: #2a2e42; padding: 8px 12px; border-radius: 20px; font-weight: bold; display: flex; align-items: center; gap: 5px; }
-        .rub { color: #55efc4; }
-        .stars { color: #feca57; }
+        .balances { display: flex; gap: 8px; }
+        .badge { background: var(--panel-2); padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 5px; }
+        .badge.rub { color: var(--green); }
+        .badge.stars { color: var(--gold); }
 
-        /* Основной макет */
-        .main-container { display: flex; flex: 1; padding: 20px; gap: 20px; max-width: 1400px; margin: 0 auto; width: 100%; }
+        .main { display: flex; flex: 1; padding: 20px; gap: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .sidebar { width: 300px; background: var(--panel); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 15px; height: fit-content; }
+        .sidebar hr { border: none; border-top: 1px solid var(--panel-2); margin: 5px 0; }
 
-        /* Боковая панель (Настройки) */
-        .sidebar {
-            width: 300px;
-            background-color: var(--panel-bg);
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        .tab-switcher { display: flex; background: #121420; border-radius: 10px; padding: 4px; }
-        .tab-switcher button { flex: 1; background: transparent; border: none; color: var(--text-muted); padding: 10px; border-radius: 8px; cursor: pointer; }
-        .tab-switcher button.active { background: var(--primary); color: white; }
-        
-        .input-group { display: flex; flex-direction: column; gap: 8px; }
-        .input-group label { font-size: 14px; color: var(--text-muted); }
-        .input-row { display: flex; gap: 10px; }
-        .input-row input { flex: 1; background: #121420; border: 1px solid #2a2e42; border-radius: 8px; color: white; padding: 10px; font-size: 16px; }
-        .quick-btns { display: flex; gap: 5px; }
-        .quick-btns button { background: #2a2e42; border: none; color: white; padding: 8px; border-radius: 8px; cursor: pointer; font-size: 12px; }
-        
-        .start-btn { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: auto; transition: 0.2s; }
-        .start-btn:hover { background: #5b4bc4; }
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+        .input-group label { font-size: 13px; color: var(--muted); }
+        .input-group input, .input-group select { background: var(--bg); border: 1px solid var(--panel-2); border-radius: 10px; color: var(--text); padding: 12px; font-size: 15px; outline: none; }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
 
-        /* Игровое поле */
-        .game-area {
-            flex: 1;
-            background-color: #0d111a;
-            border-radius: 16px;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
+        .btn { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.2s; }
+        .btn:hover { background: var(--primary-hover); }
+        .btn.gold { background: var(--gold); color: #000; }
+        .btn.gold:hover { background: #e5b84a; }
+        .btn.gray { background: var(--panel-2); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 10px;
-            width: 100%;
-            max-width: 500px;
-        }
+        .game-area { flex: 1; background: #0d111a; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 500px; }
+        .game-info { font-size: 18px; font-weight: bold; color: var(--muted); }
+        .game-info span { color: var(--green); }
 
-        .cell {
-            background-color: var(--cell-bg);
-            aspect-ratio: 1;
-            border-radius: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            transition: 0.1s;
-            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3);
-        }
-        .cell:hover { background-color: var(--cell-hover); }
-        .cell.safe { background-color: #2a2e42; color: var(--success); }
-        .cell.mine { background-color: var(--danger); color: white; }
+        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 500px; width: 100%; }
+        .cell { background: var(--cell); aspect-ratio: 1; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 28px; transition: 0.15s; box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3); user-select: none; }
+        .cell:hover:not(.safe):not(.mine) { background: var(--cell-hover); transform: translateY(-2px); }
+        .cell.safe { background: var(--panel-2); color: var(--safe); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.5); }
+        .cell.mine { background: var(--danger); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.5); }
+        .cell.revealed { cursor: default; }
 
-        /* Сетка игр */
-        .games-section { padding: 20px; max-width: 1400px; margin: 0 auto; width: 100%; }
-        .games-title { font-size: 20px; margin-bottom: 15px; font-weight: bold; }
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-            gap: 15px;
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--panel); padding: 25px; border-radius: 16px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
+        .modal-content h2 { margin-bottom: 20px; font-size: 20px; }
+        .gift-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 15px; margin-bottom: 10px; border-radius: 12px; gap: 10px; }
+        .gift-info { display: flex; flex-direction: column; gap: 4px; }
+        .gift-info .name { font-weight: bold; }
+        .gift-info .price { color: var(--gold); font-size: 13px; }
+        .gift-buy { padding: 10px 16px; font-size: 13px; }
+        .loader { text-align: center; color: var(--muted); padding: 20px; }
+
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; padding: 15px 25px; border-radius: 12px; font-weight: bold; z-index: 200; box-shadow: 0 5px 20px rgba(108,92,231,0.4); }
+        .toast.error { background: var(--danger); }
+        .toast.success { background: var(--safe); }
+
+        @media (max-width: 768px) {
+            .main { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .game-area { min-height: 400px; padding: 15px; }
         }
-        .game-card {
-            background: linear-gradient(135deg, #2a2e42, #1c1f2e);
-            border-radius: 12px;
-            padding: 15px;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            transition: 0.2s;
-            text-align: center;
-        }
-        .game-card:hover { transform: translateY(-5px); }
-        .game-card::before {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--primary);
-        }
-        .game-card .icon { font-size: 40px; margin-bottom: 10px; }
-        .game-card .name { font-weight: bold; font-size: 14px; }
     </style>
 </head>
 <body>
 
-    <!-- Шапка -->
-    <header>
-        <div class="logo">Do<span>DEP</span></div>
-        <div class="nav-tabs">
-            <button class="nav-btn active">🎮 Игры</button>
-            <button class="nav-btn">📦 Кейсы</button>
+<header>
+    <div class="logo">Do<span>DEP</span></div>
+    <div class="balances">
+        <div class="badge rub">₽ <span id="bal-rub">0.00</span></div>
+        <div class="badge stars">★ <span id="bal-stars">0</span></div>
+    </div>
+</header>
+
+<div class="main">
+    <div class="sidebar">
+        <button class="btn gold" onclick="openGifts()">🎁 Магазин подарков</button>
+        <hr>
+        <div class="input-group">
+            <label>Валюта</label>
+            <select id="currency">
+                <option value="RUB">Рубли (₽)</option>
+                <option value="STARS">Звёзды (★)</option>
+            </select>
         </div>
-        <div class="balances">
-            <div class="balance-badge rub">₽ <span id="balance-rub">0.00</span></div>
-            <div class="balance-badge stars">★ <span id="balance-stars">0</span></div>
+        <div class="input-group">
+            <label>Ставка</label>
+            <input type="number" id="bet" value="100" min="1">
         </div>
-    </header>
-
-    <!-- Игровая зона -->
-    <div class="main-container">
-        <!-- Панель управления -->
-        <div class="sidebar">
-            <div class="tab-switcher">
-                <button class="active">Балансом</button>
-                <button>Подарком</button>
-            </div>
-
-            <div class="input-group">
-                <label>Валюта</label>
-                <select id="currency-select" style="background:#121420; color:white; border:1px solid #2a2e42; padding:10px; border-radius:8px;">
-                    <option value="RUB">Рубли (₽)</option>
-                    <option value="STARS">Звезды (★)</option>
-                </select>
-            </div>
-
-            <div class="input-group">
-                <label>Сумма ставки</label>
-                <div class="input-row">
-                    <input type="number" id="bet-amount" value="100">
-                </div>
-                <div class="quick-btns">
-                    <button onclick="setBet(100)">100</button>
-                    <button onclick="setBet(500)">500</button>
-                    <button onclick="setBet(1000)">1K</button>
-                    <button onclick="setBet('max')">МАКС</button>
-                </div>
-            </div>
-
-            <div class="input-group">
-                <label>Количество мин (Мин: 1, Макс: 24)</label>
-                <div class="input-row">
-                    <input type="number" id="mines-count" value="3" min="1" max="24">
-                </div>
-            </div>
-
-            <button class="start-btn" id="start-game-btn" onclick="startGame()">Начать игру</button>
+        <div class="input-group">
+            <label>Количество мин (1-24)</label>
+            <input type="number" id="mines" value="3" min="1" max="24">
         </div>
-
-        <!-- Сетка игры -->
-        <div class="game-area">
-            <div class="grid" id="game-grid">
-                <!-- 25 ячеек генерируются через JS -->
-            </div>
-        </div>
+        <button class="btn" id="action-btn" onclick="handleAction()">Начать игру</button>
     </div>
 
-    <!-- Другие игры -->
-    <div class="games-section">
-        <div class="games-title">Другие игры</div>
-        <div class="games-grid">
-            <div class="game-card"><div class="icon">🛡️</div><div class="name">Апгрейд</div></div>
-            <div class="game-card"><div class="icon">🔮</div><div class="name">Шторм</div></div>
-            <div class="game-card"><div class="icon">🚀</div><div class="name">Ракетка</div></div>
-            <div class="game-card"><div class="icon">🐄</div><div class="name">Коровка</div></div>
-            <div class="game-card"><div class="icon">✈️</div><div class="name">Рейс</div></div>
-            <div class="game-card"><div class="icon">🎃</div><div class="name">Особняк</div></div>
-            <div class="game-card"><div class="icon">💎</div><div class="name">Мины</div></div>
-            <div class="game-card"><div class="icon">🃏</div><div class="name">Блэкджек</div></div>
-        </div>
+    <div class="game-area">
+        <div class="game-info" id="game-info">Нажмите «Начать игру»</div>
+        <div class="grid" id="grid"></div>
     </div>
+</div>
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.ready();
-        tg.expand();
+<div class="modal" id="gift-modal">
+    <div class="modal-content">
+        <h2>🎁 Подарки Telegram (NFT)</h2>
+        <div id="gift-list"><div class="loader">Загрузка...</div></div>
+        <button class="btn gray" onclick="closeGifts()" style="margin-top: 15px; width: 100%;">Закрыть</button>
+    </div>
+</div>
 
-        // Имитация ID (в проде берется из tg.initDataUnsafe.user.id)
-        const userId = tg.initDataUnsafe?.user?.id || "test_user_123";
-        let currentUser = null;
-        let isGameActive = false;
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
 
-        // Инициализация
-        async function init() {
-            const res = await fetch('/api/auth', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ userId, username: tg.initDataUnsafe?.user?.username })
-            });
-            currentUser = await res.json();
-            updateBalances();
-            renderGrid();
+    const initData = tg.initData || '';
+    const headers = { 'Content-Type': 'application/json', 'x-telegram-init-data': initData };
+
+    let gameState = { active: false, mines: [], opened: [], bet: 0, currency: 'RUB' };
+
+    // ==================== UI ====================
+    function showToast(msg, type = 'success') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    function updateBalances(user) {
+        document.getElementById('bal-rub').innerText = parseFloat(user.balance_rub).toFixed(2);
+        document.getElementById('bal-stars').innerText = user.balance_stars;
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById('grid');
+        grid.innerHTML = '';
+        for (let i = 0; i < 25; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.index = i;
+            cell.addEventListener('click', () => onCellClick(i, cell));
+            grid.appendChild(cell);
         }
+    }
 
-        function updateBalances() {
-            document.getElementById('balance-rub').innerText = currentUser.balanceRub.toFixed(2);
-            document.getElementById('balance-stars').innerText = currentUser.balanceStars;
+    function updateGameInfo(text) {
+        document.getElementById('game-info').innerHTML = text;
+    }
+
+    // ==================== АВТОРИЗАЦИЯ ====================
+    async function loadUser() {
+        try {
+            const res = await fetch('/api/user/me', { headers });
+            const user = await res.json();
+            updateBalances(user);
+        } catch (err) {
+            console.error('Ошибка загрузки пользователя:', err);
+            showToast('Ошибка загрузки', 'error');
         }
+    }
 
-        function setBet(amount) {
-            if (amount === 'max') {
-                const currency = document.getElementById('currency-select').value;
-                document.getElementById('bet-amount').value = currency === 'RUB' ? Math.floor(currentUser.balanceRub) : currentUser.balanceStars;
-            } else {
-                document.getElementById('bet-amount').value = amount;
-            }
+    // ==================== ИГРА ====================
+    function handleAction() {
+        if (gameState.active) {
+            cashout();
+        } else {
+            startGame();
         }
+    }
 
-        // Отрисовка поля 5х5
-        function renderGrid() {
-            const grid = document.getElementById('game-grid');
-            grid.innerHTML = '';
-            for (let i = 0; i < 25; i++) {
-                const cell = document.createElement('div');
-                cell.className = 'cell';
-                cell.dataset.index = i;
-                cell.onclick = () => clickCell(i, cell);
-                grid.appendChild(cell);
-            }
-        }
+    async function startGame() {
+        const bet = parseFloat(document.getElementById('bet').value);
+        const currency = document.getElementById('currency').value;
+        const mines = parseInt(document.getElementById('mines').value);
 
-        // Начало игры
-        async function startGame() {
-            if (isGameActive) return; // Если игра уже идет, кнопка может работать как "Забрать выигрыш" (Cashout)
-            
-            const betAmount = parseFloat(document.getElementById('bet-amount').value);
-            const currency = document.getElementById('currency-select').value;
-            const minesCount = parseInt(document.getElementById('mines-count').value);
+        if (!bet || bet <= 0) return showToast('Введите корректную ставку', 'error');
+        if (mines < 1 || mines > 24) return showToast('Мины: от 1 до 24', 'error');
 
-            if (!betAmount || betAmount <= 0) return alert('Введите корректную ставку');
-
+        try {
             const res = await fetch('/api/game/mines/start', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ userId, betAmount, currency, minesCount })
+                headers,
+                body: JSON.stringify({ bet, currency, mines })
             });
-            
             const data = await res.json();
-            if (data.error) return alert(data.error);
+            if (data.error) return showToast(data.error, 'error');
 
-            currentUser.balanceRub = data.balanceRub;
-            currentUser.balanceStars = data.balanceStars;
-            updateBalances();
-
-            isGameActive = true;
+            gameState = { active: true, mines: data.mines, opened: [], bet, currency };
             renderGrid();
-            document.getElementById('start-game-btn').innerText = 'Забрать выигрыш';
-            document.getElementById('start-game-btn').style.background = '#00b894';
-            
-            // Блокируем изменение настроек
-            document.getElementById('bet-amount').disabled = true;
-            document.getElementById('mines-count').disabled = true;
+            updateGameInfo(`Игра идёт · Ставка: <span>${bet} ${currency === 'RUB' ? '₽' : '★'}</span>`);
+
+            const btn = document.getElementById('action-btn');
+            btn.textContent = 'Забрать выигрыш';
+            btn.classList.add('gold');
+            btn.classList.remove('primary');
+
+            document.getElementById('bet').disabled = true;
+            document.getElementById('mines').disabled = true;
+            document.getElementById('currency').disabled = true;
+
+            await loadUser();
+        } catch (err) {
+            showToast('Ошибка запуска игры', 'error');
+        }
+    }
+
+    async function onCellClick(index, cell) {
+        if (!gameState.active || cell.classList.contains('revealed')) return;
+        cell.classList.add('revealed');
+
+        if (gameState.mines.includes(index)) {
+            cell.classList.add('mine');
+            cell.innerText = '💣';
+            revealAllMines();
+            await endGame(false);
+            return;
         }
 
-        // Клик по ячейке
-        async function clickCell(index, cellElement) {
-            if (!isGameActive || cellElement.classList.contains('safe') || cellElement.classList.contains('mine')) return;
+        cell.classList.add('safe');
+        cell.innerText = '💎';
+        gameState.opened.push(index);
 
-            const res = await fetch('/api/game/mines/click', {
+        const multiplier = (1 + gameState.opened.length * 0.2).toFixed(2);
+        updateGameInfo(`Открыто: <span>${gameState.opened.length}</span> · Множитель: <span>x${multiplier}</span>`);
+    }
+
+    function revealAllMines() {
+        document.querySelectorAll('.cell').forEach(cell => {
+            const idx = parseInt(cell.dataset.index);
+            if (gameState.mines.includes(idx) && !cell.classList.contains('safe')) {
+                cell.classList.add('mine');
+                cell.innerText = '💣';
+                cell.classList.add('revealed');
+            }
+        });
+    }
+
+    async function cashout() {
+        try {
+            const res = await fetch('/api/game/mines/cashout', { method: 'POST', headers });
+            const data = await res.json();
+            if (data.error) return showToast(data.error, 'error');
+
+            showToast(`Выигрыш: ${data.win} (x${data.multiplier})`, 'success');
+            await endGame(true);
+        } catch (err) {
+            showToast('Ошибка вывода', 'error');
+        }
+    }
+
+    async function endGame(won) {
+        gameState.active = false;
+        if (!won) showToast('Вы проиграли!', 'error');
+        await loadUser();
+
+        setTimeout(() => {
+            const btn = document.getElementById('action-btn');
+            btn.textContent = 'Начать игру';
+            btn.classList.remove('gold');
+            btn.classList.add('primary');
+            document.getElementById('bet').disabled = false;
+            document.getElementById('mines').disabled = false;
+            document.getElementById('currency').disabled = false;
+            updateGameInfo('Нажмите «Начать игру»');
+            renderGrid();
+        }, 1500);
+    }
+
+    // ==================== ПОДАРКИ ====================
+    async function openGifts() {
+        document.getElementById('gift-modal').classList.add('active');
+        const list = document.getElementById('gift-list');
+        list.innerHTML = '<div class="loader">Загрузка...</div>';
+
+        try {
+            const res = await fetch('/api/gifts', { headers });
+            const gifts = await res.json();
+
+            if (!Array.isArray(gifts) || gifts.length === 0) {
+                list.innerHTML = '<div class="loader">Нет доступных подарков</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+            gifts.forEach(g => {
+                const div = document.createElement('div');
+                div.className = 'gift-item';
+                div.innerHTML = `
+                    <div class="gift-info">
+                        <div class="name">${g.sticker?.emoji || '🎁'} Подарок #${g.id}</div>
+                        <div class="price">${g.star_count} ★ · ${g.is_limited ? 'Ограниченный' : 'Обычный'}</div>
+                    </div>
+                    <button class="btn gold gift-buy" onclick="buyGift('${g.id}', ${g.star_count})">
+                        Купить
+                    </button>
+                `;
+                list.appendChild(div);
+            });
+        } catch (err) {
+            list.innerHTML = '<div class="loader">Ошибка загрузки подарков</div>';
+        }
+    }
+
+    function closeGifts() {
+        document.getElementById('gift-modal').classList.remove('active');
+    }
+
+    async function buyGift(giftId, starCost) {
+        if (!confirm(`Купить подарок за ${starCost} ★?`)) return;
+
+        try {
+            const res = await fetch('/api/gifts/buy', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ userId, cellIndex: index })
+                headers,
+                body: JSON.stringify({ giftId, starCost })
             });
             const data = await res.json();
+            if (data.error) return showToast(data.error, 'error');
 
-            if (data.status === 'lose') {
-                cellElement.classList.add('mine');
-                cellElement.innerText = '💣';
-                revealAllMines(data.mines);
-                endGame(false);
-            } else if (data.status === 'safe') {
-                cellElement.classList.add('safe');
-                cellElement.innerText = '💎';
-                // Можно добавить обновление текущего потенциального выигрыша в UI
-            }
+            showToast('NFT-подарок отправлен!', 'success');
+            closeGifts();
+            await loadUser();
+        } catch (err) {
+            showToast('Ошибка покупки', 'error');
         }
+    }
 
-        function revealAllMines(mines) {
-            const cells = document.querySelectorAll('.cell');
-            mines.forEach(mineIndex => {
-                if (!cells[mineIndex].classList.contains('safe')) {
-                    cells[mineIndex].classList.add('mine');
-                    cells[mineIndex].innerText = '💣';
-                }
-            });
-        }
-
-        function endGame(isWin) {
-            isGameActive = false;
-            document.getElementById('start-game-btn').innerText = 'Начать игру';
-            document.getElementById('start-game-btn').style.background = 'var(--primary)';
-            document.getElementById('bet-amount').disabled = false;
-            document.getElementById('mines-count').disabled = false;
-            
-            if (isWin) {
-                // Логика забора средств (в бэкенде нужно добавить соответствующий эндпоинт)
-                alert('Вы забрали выигрыш!');
-            }
-        }
-
-        // Запуск
-        init();
-    </script>
+    // ==================== СТАРТ ====================
+    renderGrid();
+    loadUser();
+</script>
 </body>
 </html>
