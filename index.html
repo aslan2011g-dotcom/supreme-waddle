@@ -2,352 +2,55 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DoDEP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoDEP - Главная</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        :root {
-            --bg: #121420;
-            --panel: #1c1f2e;
-            --panel-2: #2a2e42;
-            --primary: #6c5ce7;
-            --primary-hover: #5b4bc4;
-            --text: #ffffff;
-            --muted: #8b8e9d;
-            --cell: #2b2f42;
-            --cell-hover: #3a3f57;
-            --safe: #00b894;
-            --danger: #ff7675;
-            --gold: #feca57;
-            --green: #55efc4;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-
-        header { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: var(--panel); border-bottom: 1px solid var(--panel-2); position: sticky; top: 0; z-index: 50; }
-        .logo { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: 1px; }
-        .logo span { color: var(--primary); }
-        .balances { display: flex; gap: 8px; }
-        .badge { background: var(--panel-2); padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 5px; }
-        .badge.rub { color: var(--green); }
-        .badge.stars { color: var(--gold); }
-
-        .main { display: flex; flex: 1; padding: 20px; gap: 20px; max-width: 1200px; margin: 0 auto; width: 100%; }
-        .sidebar { width: 300px; background: var(--panel); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 15px; height: fit-content; }
-        .sidebar hr { border: none; border-top: 1px solid var(--panel-2); margin: 5px 0; }
-
-        .input-group { display: flex; flex-direction: column; gap: 6px; }
-        .input-group label { font-size: 13px; color: var(--muted); }
-        .input-group input, .input-group select { background: var(--bg); border: 1px solid var(--panel-2); border-radius: 10px; color: var(--text); padding: 12px; font-size: 15px; outline: none; }
-        .input-group input:focus, .input-group select:focus { border-color: var(--primary); }
-
-        .btn { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.2s; }
-        .btn:hover { background: var(--primary-hover); }
-        .btn.gold { background: var(--gold); color: #000; }
-        .btn.gold:hover { background: #e5b84a; }
-        .btn.gray { background: var(--panel-2); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .game-area { flex: 1; background: #0d111a; border-radius: 16px; padding: 25px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 500px; }
-        .game-info { font-size: 18px; font-weight: bold; color: var(--muted); }
-        .game-info span { color: var(--green); }
-
-        .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; max-width: 500px; width: 100%; }
-        .cell { background: var(--cell); aspect-ratio: 1; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 28px; transition: 0.15s; box-shadow: inset 0 -4px 0 rgba(0,0,0,0.3); user-select: none; }
-        .cell:hover:not(.safe):not(.mine) { background: var(--cell-hover); transform: translateY(-2px); }
-        .cell.safe { background: var(--panel-2); color: var(--safe); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.5); }
-        .cell.mine { background: var(--danger); box-shadow: inset 0 -4px 0 rgba(0,0,0,0.5); }
-        .cell.revealed { cursor: default; }
-
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; justify-content: center; align-items: center; padding: 20px; }
-        .modal.active { display: flex; }
-        .modal-content { background: var(--panel); padding: 25px; border-radius: 16px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; }
-        .modal-content h2 { margin-bottom: 20px; font-size: 20px; }
-        .gift-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 15px; margin-bottom: 10px; border-radius: 12px; gap: 10px; }
-        .gift-info { display: flex; flex-direction: column; gap: 4px; }
-        .gift-info .name { font-weight: bold; }
-        .gift-info .price { color: var(--gold); font-size: 13px; }
-        .gift-buy { padding: 10px 16px; font-size: 13px; }
-        .loader { text-align: center; color: var(--muted); padding: 20px; }
-
-        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; padding: 15px 25px; border-radius: 12px; font-weight: bold; z-index: 200; box-shadow: 0 5px 20px rgba(108,92,231,0.4); }
-        .toast.error { background: var(--danger); }
-        .toast.success { background: var(--safe); }
-
-        @media (max-width: 768px) {
-            .main { flex-direction: column; }
-            .sidebar { width: 100%; }
-            .game-area { min-height: 400px; padding: 15px; }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-<header>
-    <div class="logo">Do<span>DEP</span></div>
-    <div class="balances">
-        <div class="badge rub">₽ <span id="bal-rub">0.00</span></div>
-        <div class="badge stars">★ <span id="bal-stars">0</span></div>
-    </div>
-</header>
-
-<div class="main">
-    <div class="sidebar">
-        <button class="btn gold" onclick="openGifts()">🎁 Магазин подарков</button>
-        <hr>
-        <div class="input-group">
-            <label>Валюта</label>
-            <select id="currency">
-                <option value="RUB">Рубли (₽)</option>
-                <option value="STARS">Звёзды (★)</option>
-            </select>
+    <header>
+        <div class="logo">Do<span>DEP</span></div>
+        <div class="nav">
+            <a href="index.html" class="nav-btn active">🏠 Главная</a>
+            <a href="games.html" class="nav-btn">🎮 Игры</a>
+            <a href="cases.html" class="nav-btn">📦 Кейсы</a>
         </div>
-        <div class="input-group">
-            <label>Ставка</label>
-            <input type="number" id="bet" value="100" min="1">
+        <div class="balances">
+            <div class="badge">★ <span id="bal-stars">0</span></div>
         </div>
-        <div class="input-group">
-            <label>Количество мин (1-24)</label>
-            <input type="number" id="mines" value="3" min="1" max="24">
+    </header>
+
+    <!-- Главный баннер -->
+    <div class="banner-container">
+        <div class="banner main-banner">
+            <div class="banner-text">
+                <h2>Подарок за пополнение</h2>
+                <p>Получи бонусные звезды на свой счет</p>
+                <button class="btn primary">Пополнить</button>
+            </div>
+            <div class="banner-img">🎁</div>
         </div>
-        <button class="btn" id="action-btn" onclick="handleAction()">Начать игру</button>
     </div>
 
-    <div class="game-area">
-        <div class="game-info" id="game-info">Нажмите «Начать игру»</div>
-        <div class="grid" id="grid"></div>
+    <!-- Мини-блоки (как на скрине) -->
+    <div class="mini-blocks">
+        <div class="mini-card"><h4>до 9%</h4><p>Кэшбек по пятницам</p><span>🪙</span></div>
+        <div class="mini-card"><h4>Друзья</h4><p>Приглашайте друзей</p><span>🔗</span></div>
+        <div class="mini-card"><h4>до 50%</h4><p>Рейбек в VIP-клубе</p><span>👑</span></div>
+        <div class="mini-card"><h4>Честная игра</h4><p>Проверено</p><span>🛡️</span></div>
     </div>
-</div>
 
-<div class="modal" id="gift-modal">
-    <div class="modal-content">
-        <h2>🎁 Подарки Telegram (NFT)</h2>
-        <div id="gift-list"><div class="loader">Загрузка...</div></div>
-        <button class="btn gray" onclick="closeGifts()" style="margin-top: 15px; width: 100%;">Закрыть</button>
+    <!-- LIVE Лента -->
+    <div class="live-section">
+        <div class="live-header"><span class="live-dot"></span> LIVE</div>
+        <div class="live-feed">
+            <div class="live-item"><div class="avatar">👤</div><div class="live-info"><b>meowwg</b><span>1 803 ★</span></div></div>
+            <div class="live-item"><div class="avatar">👤</div><div class="live-info"><b>zazaslayer</b><span>2 713 ★</span></div></div>
+            <div class="live-item"><div class="avatar">👤</div><div class="live-info"><b>Алишка</b><span>2 068 ★</span></div></div>
+            <div class="live-item"><div class="avatar">👤</div><div class="live-info"><b>васек</b><span>665 ★</span></div></div>
+        </div>
     </div>
-</div>
 
-<script>
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-
-    const initData = tg.initData || '';
-    const headers = { 'Content-Type': 'application/json', 'x-telegram-init-data': initData };
-
-    let gameState = { active: false, mines: [], opened: [], bet: 0, currency: 'RUB' };
-
-    // ==================== UI ====================
-    function showToast(msg, type = 'success') {
-        const el = document.createElement('div');
-        el.className = `toast ${type}`;
-        el.textContent = msg;
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-    }
-
-    function updateBalances(user) {
-        document.getElementById('bal-rub').innerText = parseFloat(user.balance_rub).toFixed(2);
-        document.getElementById('bal-stars').innerText = user.balance_stars;
-    }
-
-    function renderGrid() {
-        const grid = document.getElementById('grid');
-        grid.innerHTML = '';
-        for (let i = 0; i < 25; i++) {
-            const cell = document.createElement('div');
-            cell.className = 'cell';
-            cell.dataset.index = i;
-            cell.addEventListener('click', () => onCellClick(i, cell));
-            grid.appendChild(cell);
-        }
-    }
-
-    function updateGameInfo(text) {
-        document.getElementById('game-info').innerHTML = text;
-    }
-
-    // ==================== АВТОРИЗАЦИЯ ====================
-    async function loadUser() {
-        try {
-            const res = await fetch('/api/user/me', { headers });
-            const user = await res.json();
-            updateBalances(user);
-        } catch (err) {
-            console.error('Ошибка загрузки пользователя:', err);
-            showToast('Ошибка загрузки', 'error');
-        }
-    }
-
-    // ==================== ИГРА ====================
-    function handleAction() {
-        if (gameState.active) {
-            cashout();
-        } else {
-            startGame();
-        }
-    }
-
-    async function startGame() {
-        const bet = parseFloat(document.getElementById('bet').value);
-        const currency = document.getElementById('currency').value;
-        const mines = parseInt(document.getElementById('mines').value);
-
-        if (!bet || bet <= 0) return showToast('Введите корректную ставку', 'error');
-        if (mines < 1 || mines > 24) return showToast('Мины: от 1 до 24', 'error');
-
-        try {
-            const res = await fetch('/api/game/mines/start', {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ bet, currency, mines })
-            });
-            const data = await res.json();
-            if (data.error) return showToast(data.error, 'error');
-
-            gameState = { active: true, mines: data.mines, opened: [], bet, currency };
-            renderGrid();
-            updateGameInfo(`Игра идёт · Ставка: <span>${bet} ${currency === 'RUB' ? '₽' : '★'}</span>`);
-
-            const btn = document.getElementById('action-btn');
-            btn.textContent = 'Забрать выигрыш';
-            btn.classList.add('gold');
-            btn.classList.remove('primary');
-
-            document.getElementById('bet').disabled = true;
-            document.getElementById('mines').disabled = true;
-            document.getElementById('currency').disabled = true;
-
-            await loadUser();
-        } catch (err) {
-            showToast('Ошибка запуска игры', 'error');
-        }
-    }
-
-    async function onCellClick(index, cell) {
-        if (!gameState.active || cell.classList.contains('revealed')) return;
-        cell.classList.add('revealed');
-
-        if (gameState.mines.includes(index)) {
-            cell.classList.add('mine');
-            cell.innerText = '💣';
-            revealAllMines();
-            await endGame(false);
-            return;
-        }
-
-        cell.classList.add('safe');
-        cell.innerText = '💎';
-        gameState.opened.push(index);
-
-        const multiplier = (1 + gameState.opened.length * 0.2).toFixed(2);
-        updateGameInfo(`Открыто: <span>${gameState.opened.length}</span> · Множитель: <span>x${multiplier}</span>`);
-    }
-
-    function revealAllMines() {
-        document.querySelectorAll('.cell').forEach(cell => {
-            const idx = parseInt(cell.dataset.index);
-            if (gameState.mines.includes(idx) && !cell.classList.contains('safe')) {
-                cell.classList.add('mine');
-                cell.innerText = '💣';
-                cell.classList.add('revealed');
-            }
-        });
-    }
-
-    async function cashout() {
-        try {
-            const res = await fetch('/api/game/mines/cashout', { method: 'POST', headers });
-            const data = await res.json();
-            if (data.error) return showToast(data.error, 'error');
-
-            showToast(`Выигрыш: ${data.win} (x${data.multiplier})`, 'success');
-            await endGame(true);
-        } catch (err) {
-            showToast('Ошибка вывода', 'error');
-        }
-    }
-
-    async function endGame(won) {
-        gameState.active = false;
-        if (!won) showToast('Вы проиграли!', 'error');
-        await loadUser();
-
-        setTimeout(() => {
-            const btn = document.getElementById('action-btn');
-            btn.textContent = 'Начать игру';
-            btn.classList.remove('gold');
-            btn.classList.add('primary');
-            document.getElementById('bet').disabled = false;
-            document.getElementById('mines').disabled = false;
-            document.getElementById('currency').disabled = false;
-            updateGameInfo('Нажмите «Начать игру»');
-            renderGrid();
-        }, 1500);
-    }
-
-    // ==================== ПОДАРКИ ====================
-    async function openGifts() {
-        document.getElementById('gift-modal').classList.add('active');
-        const list = document.getElementById('gift-list');
-        list.innerHTML = '<div class="loader">Загрузка...</div>';
-
-        try {
-            const res = await fetch('/api/gifts', { headers });
-            const gifts = await res.json();
-
-            if (!Array.isArray(gifts) || gifts.length === 0) {
-                list.innerHTML = '<div class="loader">Нет доступных подарков</div>';
-                return;
-            }
-
-            list.innerHTML = '';
-            gifts.forEach(g => {
-                const div = document.createElement('div');
-                div.className = 'gift-item';
-                div.innerHTML = `
-                    <div class="gift-info">
-                        <div class="name">${g.sticker?.emoji || '🎁'} Подарок #${g.id}</div>
-                        <div class="price">${g.star_count} ★ · ${g.is_limited ? 'Ограниченный' : 'Обычный'}</div>
-                    </div>
-                    <button class="btn gold gift-buy" onclick="buyGift('${g.id}', ${g.star_count})">
-                        Купить
-                    </button>
-                `;
-                list.appendChild(div);
-            });
-        } catch (err) {
-            list.innerHTML = '<div class="loader">Ошибка загрузки подарков</div>';
-        }
-    }
-
-    function closeGifts() {
-        document.getElementById('gift-modal').classList.remove('active');
-    }
-
-    async function buyGift(giftId, starCost) {
-        if (!confirm(`Купить подарок за ${starCost} ★?`)) return;
-
-        try {
-            const res = await fetch('/api/gifts/buy', {
-                method: 'POST',
-                headers,
-                body: JSON.stringify({ giftId, starCost })
-            });
-            const data = await res.json();
-            if (data.error) return showToast(data.error, 'error');
-
-            showToast('NFT-подарок отправлен!', 'success');
-            closeGifts();
-            await loadUser();
-        } catch (err) {
-            showToast('Ошибка покупки', 'error');
-        }
-    }
-
-    // ==================== СТАРТ ====================
-    renderGrid();
-    loadUser();
-</script>
+    <script src="app.js"></script>
 </body>
 </html>
