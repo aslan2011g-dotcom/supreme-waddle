@@ -1,6 +1,6 @@
 import express from 'express';
 import pg from 'pg';
-import { validate } from '@tma.js/init-data';
+import { validate } from '@tma.js/init-data-node';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
