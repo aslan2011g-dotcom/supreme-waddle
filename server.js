@@ -286,6 +286,3 @@ app.get('/health', (req, res) => {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`\n🚀 DoDEP сервер запущен на порту ${PORT}`);
-    console.log(`📦 BOT_TOKEN: ${process.env.BOT_TOKEN ? 'установлен' : 'НЕ УСТАНОВЛЕН'}`);
-    console.log(`🗄️ DATABASE_URL: ${process.env.DATABASE_URL ? 'установлен' : 'НЕ УСТАНОВЛЕН (будет ошибка при запросах к БД)'}\n`);
-});
