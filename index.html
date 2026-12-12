@@ -30,37 +30,7 @@
         </div>
     </div>
 
-    <!-- АВТОРИЗАЦИЯ -->
-    <div id="auth-modal" class="modal active">
-        <div class="modal-content">
-            <div class="star-logo" style="width: 60px; height: 60px; margin: 0 auto 20px;"></div>
-            <h2>Добро пожаловать</h2>
-            <p>Введите логин. Если аккаунта нет — он создастся.</p>
-            <div class="input-group">
-                <label>Ваше имя (Логин)</label>
-                <input type="text" id="auth-username" placeholder="Например: Player123">
-            </div>
-            <div class="input-group">
-                <label>Пароль (запомнится)</label>
-                <input type="password" id="auth-password" placeholder="••••••••">
-            </div>
-            <button class="btn-large" onclick="login()">Войти в игру</button>
-        </div>
-    </div>
-
-    <!-- БОНУС -->
-    <div id="bonus-modal" class="modal">
-        <div class="modal-content">
-            <h2>🎁 Подарок на старт!</h2>
-            <p>Выбери свою валюту для игры. Дается только один раз.</p>
-            <div style="display: flex; gap: 20px;">
-                <button class="btn-large" onclick="claimBonus('rub')" style="background: var(--green);">500 ₽</button>
-                <button class="btn-large btn-gold" onclick="claimBonus('stars')">300 ★</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ИГРА -->
+    <!-- Окно игры -->
     <div id="game-modal" class="modal">
         <div class="modal-content">
             <button class="close-btn" onclick="closeGame()">✖</button>
