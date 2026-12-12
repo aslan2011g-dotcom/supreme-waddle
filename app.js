@@ -1,60 +1,31 @@
 let currentUser = null;
 let gameInterval = null;
-let authHeaders = {};
 
-// --- АВТОРИЗАЦИЯ ---
-function initAuth() {
-    const savedUser = localStorage.getItem('dodep_user');
-    const savedPass = localStorage.getItem('dodep_pass');
-    if (savedUser && savedPass) {
-        document.getElementById('auth-username').value = savedUser;
-        document.getElementById('auth-password').value = savedPass;
-        login(); 
+// Просто загружаем баланс при старте (авторизация больше не нужна)
+async function initApp() {
+    try {
+        const res = await fetch('/api/auth', { method: 'POST' });
+        currentUser = await res.json();
+        updateUI();
+    } catch (e) {
+        console.error('Ошибка сети', e);
+        alert('Не удалось подключиться к серверу. Проверьте логи в Render.');
     }
-}
-
-async function login() {
-    const username = document.getElementById('auth-username').value.trim();
-    const password = document.getElementById('auth-password').value.trim();
-    if (!username || !password) return alert('Заполните все поля');
-
-    localStorage.setItem('dodep_user', username);
-    localStorage.setItem('dodep_pass', password);
-    
-    authHeaders = { 'Content-Type': 'application/json', 'username': username, 'password': password };
-    
-    const res = await fetch('/api/auth', { method: 'POST', headers: authHeaders });
-    if (!res.ok) return alert('Ошибка авторизации');
-    
-    currentUser = await res.json();
-    updateUI();
 }
 
 function updateUI() {
-    document.getElementById('auth-modal').classList.remove('active');
     document.getElementById('bal-stars').innerText = currentUser.balance_stars;
     document.getElementById('bal-rub').innerText = currentUser.balance_rub;
-
-    if (!currentUser.bonus_claimed) {
-        document.getElementById('bonus-modal').classList.add('active');
-    }
+    
+    // Прячем модалки авторизации и бонуса
+    document.getElementById('auth-modal').classList.remove('active');
+    document.getElementById('bonus-modal').classList.remove('active');
 }
 
 async function refreshBalance() {
-    const res = await fetch('/api/auth', { method: 'POST', headers: authHeaders });
+    const res = await fetch('/api/auth', { method: 'POST' });
     currentUser = await res.json();
-    document.getElementById('bal-stars').innerText = currentUser.balance_stars;
-    document.getElementById('bal-rub').innerText = currentUser.balance_rub;
-}
-
-// --- БОНУС ---
-async function claimBonus(type) {
-    const res = await fetch('/api/bonus/claim', { method: 'POST', headers: authHeaders, body: JSON.stringify({ type }) });
-    if (res.ok) {
-        document.getElementById('bonus-modal').classList.remove('active');
-        refreshBalance();
-        alert('Бонус получен!');
-    }
+    updateUI();
 }
 
 // --- УПРАВЛЕНИЕ ИГРАМИ ---
@@ -97,7 +68,7 @@ function renderMines(body) {
 async function startMines() {
     const bet = parseInt(document.getElementById('m-bet').value);
     if (currentUser.balance_stars < bet) return alert('Мало звезд');
-    const res = await fetch('/api/game/mines/start', { method: 'POST', headers: authHeaders, body: JSON.stringify({ bet, minesCount: 3 }) });
+    const res = await fetch('/api/game/mines/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet, minesCount: 3 }) });
     if ((await res.json()).error) return alert('Ошибка');
 
     document.getElementById('m-bet').disabled = true;
@@ -109,7 +80,7 @@ async function startMines() {
         cell.className = 'mine-cell';
         cell.onclick = async () => {
             if (cell.classList.contains('safe') || cell.classList.contains('mine')) return;
-            const clickRes = await fetch('/api/game/mines/click', { method: 'POST', headers: authHeaders, body: JSON.stringify({ cellIndex: i }) });
+            const clickRes = await fetch('/api/game/mines/click', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ cellIndex: i }) });
             const clickData = await clickRes.json();
             if (clickData.status === 'lose') {
                 cell.classList.add('mine'); cell.innerText = '💣';
@@ -128,7 +99,7 @@ async function startMines() {
 }
 
 async function cashoutMines() {
-    const res = await fetch('/api/game/mines/cashout', { method: 'POST', headers: authHeaders });
+    const res = await fetch('/api/game/mines/cashout', { method: 'POST' });
     const data = await res.json();
     if (data.error) return alert(data.error);
     alert(`Вы забрали ${data.win} ★ (x${data.multiplier})`);
@@ -150,7 +121,7 @@ function renderUpgrade(body) {
 
 async function spinUpgrade() {
     const bet = parseInt(document.getElementById('up-bet').value);
-    const res = await fetch('/api/game/upgrade/start', { method: 'POST', headers: authHeaders, body: JSON.stringify({ bet, chance: 48.5 }) });
+    const res = await fetch('/api/game/upgrade/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet, chance: 48.5 }) });
     const data = await res.json();
     if (data.error) return alert('Ошибка');
     const resDiv = document.getElementById('up-result');
@@ -182,7 +153,7 @@ let currentMult = 1.00;
 async function startCrash(type) {
     const bet = parseInt(document.getElementById('cr-bet').value);
     if (currentUser.balance_stars < bet) return alert('Мало звезд');
-    const res = await fetch(`/api/game/${type}/start`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ bet }) });
+    const res = await fetch(`/api/game/${type}/start`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet }) });
     if ((await res.json()).error) return alert('Ошибка');
 
     document.getElementById('cr-bet').disabled = true;
@@ -199,7 +170,7 @@ async function startCrash(type) {
 
 async function cashoutCrash(type) {
     clearInterval(gameInterval);
-    const res = await fetch(`/api/game/${type}/cashout`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ currentMultiplier: currentMult }) });
+    const res = await fetch(`/api/game/${type}/cashout`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ currentMultiplier: currentMult }) });
     const data = await res.json();
     const status = document.getElementById('cr-status');
     if (data.success) {
@@ -238,7 +209,7 @@ function renderSteps(body, type) {
 async function startSteps(type) {
     const bet = parseInt(document.getElementById('st-bet').value);
     if (currentUser.balance_stars < bet) return alert('Мало звезд');
-    const res = await fetch(`/api/game/${type}/start`, { method: 'POST', headers: authHeaders, body: JSON.stringify({ bet }) });
+    const res = await fetch(`/api/game/${type}/start`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet }) });
     if ((await res.json()).error) return alert('Ошибка');
 
     document.getElementById('st-bet').disabled = true;
@@ -249,7 +220,7 @@ async function startSteps(type) {
 }
 
 async function nextStep(type) {
-    const res = await fetch(`/api/game/${type}/step`, { method: 'POST', headers: authHeaders });
+    const res = await fetch(`/api/game/${type}/step`, { method: 'POST' });
     const data = await res.json();
     const status = document.getElementById('st-status');
 
@@ -274,7 +245,7 @@ async function nextStep(type) {
 }
 
 async function cashoutSteps(type) {
-    const res = await fetch(`/api/game/${type}/cashout`, { method: 'POST', headers: authHeaders });
+    const res = await fetch(`/api/game/${type}/cashout`, { method: 'POST' });
     const data = await res.json();
     if (data.error) return alert(data.error);
     alert(`Вы забрали ${data.win} ★ (x${data.multiplier})`);
@@ -282,4 +253,6 @@ async function cashoutSteps(type) {
 }
 
 // --- ЗАПУСК ---
-initAuth();
+document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+});
