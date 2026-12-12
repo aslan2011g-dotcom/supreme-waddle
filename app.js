@@ -1,7 +1,43 @@
-**Часть 2 из 3**
-
-```javascript
-teTrack">${tiles}</div></div><div class="roulette-glass"></div></div><div class="roulette-status" id="rouletteStatus">УДАЧИ!</div><div id="rouletteResult" class="roulette-result" hidden></div><button class="primary-btn wide" id="rouletteClaim" disabled>Открываем…</button>`);
+/* DoDEP Collectibles DEMO. All items and balances are virtual; no Telegram/TON transfer is performed. */
+const STORE_KEY='dodep_collectibles_v3';
+const names=['Розовое сердце','Мишка','Золотой подарок','Кристальное яблоко','Лунный серп','Алая роза','Праздничный торт','Букет мечты','Бабочка','Золотая рыбка','Космическая ракета','Игристое настроение','Сапфировое кольцо','Жемчужина моря','Феникс','Голубой алмаз','Виниловая легенда','Книга заклинаний','Звезда желаний','Волшебный замок','Кубок чемпиона','Кактус','Облачко','Радужная планета','Счастливый кот','Зелье удачи','Золотой кед','Сатурн','Сундук сокровищ','Четырёхлистник','Корона императора','Кролик мечты','Ретро-камера','Тюльпан','Орбитальная сфера','Золотой ключ','Клубничка','Парусник','Падающая звезда','Воздушный шар','Снежный шар','Лисёнок','Волшебная шляпа','Капкейк','Мешочек удачи','Пингвин','Драконье яйцо','Робот','Ягодное желе','Снежинка'];
+const rarities=['Обычный','Необычный','Редкий','Эпический','Легендарный'];
+const rarityClass=['common','uncommon','rare','epic','legendary'];
+const backdrops=[['Аметист', '#5b3e92','#c58cff'],['Рубин','#7d263f','#ff8a9e'],['Сапфир','#174d80','#7bd4ff'],['Изумруд','#185d50','#76edbd'],['Золото','#79521c','#ffe08a'],['Космос','#25264f','#a5a6ff'],['Розовый шёлк','#803e70','#ffc1e8'],['Ледяной','#315a70','#c7f5ff']];
+const patterns=['Звёзды','Ромбы','Волны','Руны','Лепестки','Геометрия','Искры','Орбиты'];
+const modifiers=['Оригинал','Золотой','Призрачный','Ледяной','Неоновый','Радужный','Голографический'];
+const gifts=names.map((name,i)=>({id:'gift-'+(i+1),name,price:[15,15,25,25,50,50,50,75,75,90,100,100,120,140,160,180,200,220,250,280,300,320,350,380,420,450,480,500,550,600,650,700,750,800,850,900,950,1000,1100,1200,1300,1400,1500,1600,1750,1900,2100,2300,2500,3000][i],rarity:i<10?0:i<20?1:i<32?2:i<43?3:4,image:`gift-assets/gift-${String(i+1).padStart(2,'0')}.webp`}));
+const caseDefs=[{id:'mini',name:'Мини-кейс',emoji:'🎁',price:35,desc:'Небольшой сюрприз',min:0,max:17},{id:'sweet',name:'Сладкий',emoji:'🍬',price:75,desc:'Яркие и милые подарки',min:5,max:27},{id:'royal',name:'Королевский',emoji:'👑',price:180,desc:'Редкие коллекционные вещи',min:15,max:39},{id:'legend',name:'Легендарный',emoji:'🌠',price:350,desc:'Шанс на топовую редкость',min:28,max:49}];
+const backdropOf=(n)=>backdrops[n%backdrops.length];
+let state=load(),sourceIndex=null,targetId=null,rocketTimer=null,toastTimer=null;
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY));if(s&&Array.isArray(s.inventory))return s}catch{}return{balance:1000,inventory:[],opened:0,bonus:false,serial:1000}}
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(state));render()}
+function fmt(n){return Math.floor(n).toLocaleString('ru-RU')}
+function getGift(id){return gifts.find(g=>g.id===id)||gifts[0]}
+function instance(id){const g=getGift(id),serial=++state.serial,mod=modifiers[Math.floor(Math.random()*modifiers.length)],back=Math.floor(Math.random()*backdrops.length),pattern=patterns[Math.floor(Math.random()*patterns.length)];return{uid:'d'+serial,id,serial,mod,back,pattern}}
+function valueOf(inst){const g=getGift(inst.id);let mult=inst.mod==='Золотой'?1.5:inst.mod==='Голографический'?1.4:inst.mod==='Радужный'?1.3:inst.mod==='Оригинал'?1:1.2;return Math.round(g.price*mult)}
+function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+function art(g,inst,small=false){const back=backdropOf(inst?.back||0);return `<div class="collectible-art ${small?'small':''} rarity-${rarityClass[g.rarity]}" style="--back1:${back[1]};--back2:${back[2]}"><span class="pattern-overlay pattern-${(inst?.back||0)%8}"></span><img src="${g.image}" alt="${g.name}" loading="lazy"><span class="art-shine"></span></div>`}
+function giftCard(inst,mode='catalog',idx=0){const g=getGift(inst.id),v=valueOf(inst);return `<article class="gift-card rarity-${rarityClass[g.rarity]} ${mode==='inventory'&&sourceIndex===idx?'chosen':''}" ${mode==='inventory'?`data-inventory="${idx}"`:''} ${mode==='target'?`data-target="${g.id}"`:''} ${mode==='catalog'?`data-preview="${g.id}"`:''}>${art(g,inst)}<div class="gift-info"><b>${g.name}</b><span>${inst.mod} · ${inst.pattern}</span><small>${fmt(v)} ★</small></div><i class="rarity-dot"></i></article>`}
+function render(){document.getElementById('balance').textContent=fmt(state.balance);document.getElementById('profileBalance').textContent=fmt(state.balance)+' ★';document.getElementById('profileItems').textContent=state.inventory.length;document.getElementById('profileCases').textContent=state.opened;const bonus=document.getElementById('dailyBonus');bonus.disabled=state.bonus;bonus.textContent=state.bonus?'Бонус получен ✓':'Получить бонус ＋';renderCases();renderCatalog();renderInventory()}
+function renderCases(){const html=caseDefs.map(c=>`<article class="case-card"><div class="case-visual">${c.emoji}</div><h3>${c.name}</h3><p>${c.desc}</p><button class="case-buy" data-case="${c.id}">Открыть <b>${c.price} ★</b></button></article>`).join('');document.getElementById('homeCases').innerHTML=html;document.getElementById('allCases').innerHTML=html}
+function renderCatalog(){const el=document.getElementById('giftCatalog');if(el)el.innerHTML=gifts.map((g,i)=>giftCard({id:g.id,back:i%8,mod:'Коллекционный',pattern:patterns[i%8],serial:i+1},'catalog')).join('')}
+function renderInventory(){const empty='<div class="empty-inventory">🎁<b>Коллекция пока пуста</b><span>Открой кейс, чтобы получить первый подарок.</span></div>';const html=state.inventory.length?state.inventory.map((it,i)=>giftCard(it,'inventory',i)).join(''):empty;document.getElementById('profileInventory').innerHTML=html;document.getElementById('upgradeInventory').innerHTML=html;renderTargets();updateUpgrade()}
+function renderTargets(){const el=document.getElementById('upgradeTargets');if(!el)return;const min=sourceIndex===null?0:valueOf(state.inventory[sourceIndex]||{id:gifts[0].id});const eligible=gifts.filter(g=>g.price>min).slice(0,30);el.innerHTML=eligible.map(g=>giftCard({id:g.id,back:g.price%8,mod:'Цель',pattern:patterns[g.price%8]},'target')).join('')||'<span class="demo-note">Сначала выбери исходный подарок.</span>';el.querySelectorAll('[data-target]').forEach(x=>x.classList.toggle('chosen-target',x.dataset.target===targetId))}
+function navigate(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===p));window.scrollTo({top:0,behavior:'smooth'});if(p==='upgrade'||p==='profile')renderInventory()}
+function openModal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open');if(rocketTimer){cancelAnimationFrame(rocketTimer);clearInterval(rocketTimer);rocketTimer=null}}
+function openCase(id){
+ const c=caseDefs.find(x=>x.id===id);if(!c)return;
+ if(state.balance<c.price){toast('Недостаточно демо-звёзд');return}
+ state.balance-=c.price;state.opened++;save();
+ const pool=gifts.slice(c.min,c.max+1);
+ const winner=pool[Math.floor(Math.random()*pool.length)];
+ const strip=[];
+ for(let i=0;i<38;i++)strip.push(pool[Math.floor(Math.random()*pool.length)]);
+ const winIndex=31;strip[winIndex]=winner;
+ const tiles=strip.map((g,i)=>`<div class="roulette-tile rarity-${rarityClass[g.rarity]}" data-index="${i}"><div class="roulette-tile-art"><img src="${g.image}" alt="" draggable="false"></div><b>${g.name}</b><small>${fmt(g.price)} ★</small></div>`).join('');
+ openModal(`<div class="eyebrow">CASE OPENING · DEMO</div><h2 class="modal-title">${c.name}</h2><p class="modal-desc" id="rouletteHint">Рулетка запускается…</p><div class="roulette-shell"><div class="roulette-pointer"><i></i><b></b></div><div class="roulette-window"><div class="roulette-track" id="rouletteTrack">${tiles}</div></div><div class="roulette-glass"></div></div><div class="roulette-status" id="rouletteStatus">УДАЧИ!</div><div id="rouletteResult" class="roulette-result" hidden></div><button class="primary-btn wide" id="rouletteClaim" disabled>Открываем…</button>`);
  const track=document.getElementById('rouletteTrack'),windowEl=document.querySelector('.roulette-window');
  const tileWidth=116,gap=9,step=tileWidth+gap;
  track.style.width=(strip.length*step-gap)+'px';
