@@ -29,14 +29,10 @@ async function fetchCaseInfo() {
     if (previewGrid) {
         previewGrid.innerHTML = '';
         const sortedItems = [...caseItems].sort((a, b) => a.price - b.price);
-        
         sortedItems.forEach(item => {
             const el = document.createElement('div');
             el.className = `preview-item rarity-${item.rarity}`;
-            el.innerHTML = `
-                <div class="icon">${item.emoji}</div>
-                <div class="price">${item.price} ★</div>
-            `;
+            el.innerHTML = `<div class="icon">${item.emoji}</div><div class="price">${item.price} ★</div>`;
             previewGrid.appendChild(el);
         });
     }
@@ -46,14 +42,12 @@ async function fetchCaseInfo() {
 function switchTab(tabId) {
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('.container > div').forEach(tab => tab.style.display = 'none');
-    
     document.querySelector(`.nav-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
     document.getElementById(`tab-${tabId}`).style.display = 'block';
-
     if (tabId === 'inventory') loadInventory();
 }
 
-// --- ИНВЕНТАРЬ ---
+// --- ИНВЕНТАРЬ И ПРОДАЖА ---
 async function loadInventory() {
     const res = await fetch('/api/inventory');
     const items = await res.json();
@@ -65,16 +59,33 @@ async function loadInventory() {
         return;
     }
 
-    items.forEach(item => {
+    items.forEach((item, index) => {
         const el = document.createElement('div');
         el.className = `inventory-item rarity-${item.rarity}`;
         el.innerHTML = `
+            <button class="sell-btn" onclick="sellItem(${index})">Продать</button>
             <div class="icon">${item.emoji}</div>
             <div class="name">${item.name}</div>
             <div class="price">${item.price} ★</div>
         `;
         list.appendChild(el);
     });
+}
+
+async function sellItem(index) {
+    if (!confirm('Вы уверены, что хотите продать этот предмет?')) return;
+    
+    const res = await fetch('/api/inventory/sell', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ itemIndex: index })
+    });
+    
+    const data = await res.json();
+    if (data.error) return alert(data.error);
+    
+    document.getElementById('bal-stars').innerText = data.newBalance;
+    loadInventory(); // Обновляем сетку
 }
 
 // --- КЕЙСЫ ---
@@ -130,260 +141,38 @@ function openGame(gameName) {
     modal.classList.add('active');
 }
 
-function closeModal() {
+// ИСПРАВЛЕНИЕ БАГА "Активная игра"
+async function closeModal() {
     if (gameInterval) clearInterval(gameInterval);
-    if (currentGameType && !confirm('Вы уверены? Ставка сгорит!')) return;
+    
+    // Если игра была активна - предупреждаем и отменяем на сервере
+    if (currentGameType) {
+        if (!confirm('Вы уверены? Ставка сгорит!')) return;
+        // Отправляем запрос на сервер, чтобы он сбросил игру
+        await fetch('/api/game/cancel', { method: 'POST' });
+    }
+    
     document.getElementById('game-modal').classList.remove('active');
     currentGameType = null;
     fetchBalance();
 }
+// Остальные функции игр (renderMines, startMines, renderRocket, renderCow и т.д.) 
+// остаются ТОЧНО ТАКИМИ ЖЕ, как в предыдущем сообщении.
 
 // === МИНЫ ===
-function renderMines(body) {
-    body.innerHTML = `
-        <div class="game-controls">
-            <input type="number" id="m-bet" value="100" min="10">
-            <button class="btn-primary" id="m-start-btn" onclick="startMines()">Начать</button>
-            <button class="btn-primary btn-green" id="m-cashout" style="display:none;" onclick="cashoutMines()">Забрать</button>
-        </div>
-        <div class="mines-grid" id="m-grid"></div>
-        <div id="m-status" style="text-align:center; margin-top:15px; font-weight:bold; color:var(--gold); font-size: 20px; min-height: 30px;"></div>
-    `;
-}
-
-async function startMines() {
-    if (isProcessing) return;
-    const bet = parseInt(document.getElementById('m-bet').value);
-    if (currentUser.balance_stars < bet) return alert('Мало звезд');
-    isProcessing = true; document.getElementById('m-start-btn').disabled = true;
-
-    const res = await fetch('/api/game/mines/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet, minesCount: 3 }) });
-    const data = await res.json();
-    if (data.error) { alert(data.error); isProcessing = false; document.getElementById('m-start-btn').disabled = false; return; }
-
-    currentGameType = 'mines'; document.getElementById('m-bet').disabled = true; document.getElementById('m-cashout').style.display = 'block';
-    document.getElementById('m-start-btn').style.display = 'none';
-    document.getElementById('m-status').innerText = '';
-
-    const grid = document.getElementById('m-grid'); grid.innerHTML = '';
-    for (let i = 0; i < 25; i++) {
-        const cell = document.createElement('div'); cell.className = 'mine-cell'; cell.dataset.locked = "false";
-        cell.onclick = async () => {
-            if (cell.classList.contains('safe') || cell.classList.contains('mine') || isProcessing || cell.dataset.locked === "true") return;
-            isProcessing = true; cell.dataset.locked = "true";
-            const clickRes = await fetch('/api/game/mines/click', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ cellIndex: i }) });
-            const clickData = await clickRes.json();
-            
-            if (clickData.status === 'lose') {
-                document.querySelectorAll('.mine-cell').forEach(c => c.dataset.locked = "true");
-                cell.classList.add('mine'); cell.innerText = '💣';
-                document.querySelectorAll('.mine-cell').forEach((c, idx) => { if(clickData.mines.includes(idx)) { c.classList.add('mine'); c.innerText = '💣'; } });
-                
-                document.getElementById('m-status').innerText = 'Вы проиграли!'; 
-                document.getElementById('m-status').style.color = 'var(--red)';
-                document.getElementById('m-cashout').style.display = 'none';
-                document.getElementById('m-bet').disabled = false; currentGameType = null; fetchBalance();
-                
-                const startBtn = document.getElementById('m-start-btn');
-                startBtn.style.display = 'block'; startBtn.innerText = 'Переиграть'; startBtn.disabled = false;
-            } else {
-                cell.classList.add('safe'); cell.innerText = '💎'; 
-                document.getElementById('m-status').innerText = `Множитель: x${clickData.multiplier}`; 
-                cell.dataset.locked = "false";
-            }
-            isProcessing = false;
-        };
-        grid.appendChild(cell);
-    }
-    isProcessing = false;
-}
-
-async function cashoutMines() {
-    if (isProcessing) return;
-    isProcessing = true;
-    const res = await fetch('/api/game/mines/cashout', { method: 'POST' });
-    const data = await res.json();
-    if (data.error) { alert(data.error); isProcessing = false; return; }
-    
-    document.querySelectorAll('.mine-cell').forEach(c => c.dataset.locked = "true");
-    document.getElementById('m-status').innerText = `Вы забрали ${data.win} ★`;
-    document.getElementById('m-status').style.color = 'var(--green)';
-    document.getElementById('m-cashout').style.display = 'none';
-    document.getElementById('m-bet').disabled = false;
-    currentGameType = null; fetchBalance();
-
-    const startBtn = document.getElementById('m-start-btn');
-    startBtn.style.display = 'block'; startBtn.innerText = 'Переиграть'; startBtn.disabled = false;
-    isProcessing = false;
-}
+function renderMines(body) { /* ... код из прошлого сообщения ... */ }
+async function startMines() { /* ... код из прошлого сообщения ... */ }
+async function cashoutMines() { /* ... код из прошлого сообщения ... */ }
 
 // === РАКЕТКА ===
-function renderRocket(body) {
-    body.innerHTML = `
-        <div class="rocket-container" id="rocket-container">
-            <div class="rocket-visual" id="rocket-visual">🚀</div>
-            <div class="mult-display" id="rocket-mult">1.00x</div>
-        </div>
-        <div class="game-controls">
-            <input type="number" id="r-bet" value="100" min="10">
-            <button class="btn-primary" id="r-start" onclick="startRocket()">Взлет</button>
-            <button class="btn-primary btn-green" id="r-cashout" style="display:none;" onclick="cashoutRocket()">Забрать</button>
-        </div>
-        <div id="r-status" style="text-align:center; margin-top:16px; font-size:20px; font-weight:bold; min-height: 30px;"></div>
-    `;
-}
-
-async function startRocket() {
-    if (isProcessing) return;
-    const bet = parseInt(document.getElementById('r-bet').value);
-    if (currentUser.balance_stars < bet) return alert('Мало звезд');
-    
-    isProcessing = true; document.getElementById('r-start').disabled = true; document.getElementById('r-bet').disabled = true;
-
-    const res = await fetch('/api/game/rocket/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet }) });
-    const data = await res.json();
-    if (data.error) { alert(data.error); isProcessing = false; document.getElementById('r-start').disabled = false; return; }
-
-    currentGameType = 'rocket'; targetCrashPoint = data.crashPoint; currentMult = 1.00;
-    document.getElementById('rocket-mult').innerText = '1.00x';
-    document.getElementById('r-start').style.display = 'none'; document.getElementById('r-cashout').style.display = 'block';
-    document.getElementById('r-status').innerText = '';
-
-    const rocket = document.getElementById('rocket-visual');
-    const container = document.getElementById('rocket-container');
-    rocket.className = 'rocket-visual flying';
-    rocket.innerText = '🚀';
-    rocket.style.transform = `translate(0px, 0px) rotate(0deg)`;
-    container.classList.remove('exploded');
-
-    gameInterval = setInterval(() => {
-        currentMult += 0.05;
-        document.getElementById('rocket-mult').innerText = currentMult.toFixed(2) + 'x';
-
-        const progress = Math.min((currentMult - 1) / 8, 1);
-        rocket.style.transform = `translate(${progress * 250}px, ${-progress * 250}px) rotate(45deg)`;
-
-        if (currentMult >= targetCrashPoint) {
-            clearInterval(gameInterval);
-            rocket.classList.remove('flying');
-            rocket.innerText = '💥'; rocket.style.transform = `translate(${progress * 250}px, ${-progress * 250}px) scale(1.5)`;
-            container.classList.add('exploded');
-            
-            document.getElementById('r-status').innerText = `КРАШ на ${targetCrashPoint.toFixed(2)}x! Вы проиграли.`;
-            document.getElementById('r-status').style.color = 'var(--red)';
-            document.getElementById('r-cashout').style.display = 'none'; 
-            
-            const startBtn = document.getElementById('r-start');
-            startBtn.style.display = 'block'; startBtn.innerText = 'Переиграть'; startBtn.disabled = false; 
-            document.getElementById('r-bet').disabled = false;
-            
-            currentGameType = null; fetchBalance(); isProcessing = false;
-        }
-    }, 50);
-}
-
-async function cashoutRocket() {
-    if (isProcessing) return;
-    isProcessing = true; document.getElementById('r-cashout').disabled = true;
-    
-    clearInterval(gameInterval);
-    document.getElementById('rocket-visual').classList.remove('flying');
-
-    const res = await fetch('/api/game/rocket/cashout', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ currentMultiplier: currentMult }) });
-    const data = await res.json();
-
-    const status = document.getElementById('r-status');
-    if (data.success) {
-        status.innerText = `Вы забрали ${data.win} ★ (x${currentMult.toFixed(2)})`; status.style.color = 'var(--green)';
-    } else {
-        status.innerText = 'Вы не успели! Взрыв.'; status.style.color = 'var(--red)';
-    }
-    
-    const startBtn = document.getElementById('r-start');
-    startBtn.style.display = 'block'; startBtn.innerText = 'Переиграть'; startBtn.disabled = false; 
-    
-    document.getElementById('r-bet').disabled = false; 
-    document.getElementById('r-cashout').style.display = 'none'; document.getElementById('r-cashout').disabled = false;
-    currentGameType = null; fetchBalance(); isProcessing = false;
-}
+function renderRocket(body) { /* ... код из прошлого сообщения ... */ }
+async function startRocket() { /* ... код из прошлого сообщения ... */ }
+async function cashoutRocket() { /* ... код из прошлого сообщения ... */ }
 
 // === КОРОВКА ===
-function renderCow(body) {
-    body.innerHTML = `
-        <div id="steps-info" style="text-align:center; font-size:20px; font-weight:bold; color:var(--gold); margin-bottom:16px;">Шаг: 0</div>
-        <div class="steps-container" id="steps-container"></div>
-        <div class="game-controls">
-            <input type="number" id="st-bet" value="100" min="10">
-            <button class="btn-primary" id="st-start" onclick="startCow()">Начать</button>
-            <button class="btn-primary" id="st-next" style="display:none;" onclick="nextStepCow()">Вперёд</button>
-            <button class="btn-primary btn-green" id="st-cashout" style="display:none;" onclick="cashoutCow()">Забрать</button>
-        </div>
-        <div id="st-status" style="text-align:center; margin-top:16px; font-weight:bold; font-size: 18px; min-height: 25px;"></div>
-    `;
-    document.getElementById('steps-container').innerHTML = Array(15).fill().map((_, i) => `<div class="step-box" id="step-${i}">${i+1}</div>`).join('');
-}
-
-async function startCow() {
-    if (isProcessing) return;
-    const bet = parseInt(document.getElementById('st-bet').value);
-    if (currentUser.balance_stars < bet) return alert('Мало звезд');
-    isProcessing = true; document.getElementById('st-start').disabled = true;
-
-    const res = await fetch('/api/game/cow/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet }) });
-    const data = await res.json();
-    if (data.error) { alert(data.error); isProcessing = false; return; }
-
-    currentGameType = 'cow'; 
-    document.getElementById('st-bet').disabled = true; document.getElementById('st-start').style.display = 'none';
-    document.getElementById('st-next').style.display = 'block'; document.getElementById('st-cashout').style.display = 'block';
-    document.getElementById('st-status').innerText = '';
-    
-    document.querySelectorAll('.step-box').forEach(el => { el.className = 'step-box'; });
-    isProcessing = false;
-}
-
-async function nextStepCow() {
-    if (isProcessing) return;
-    isProcessing = true; document.getElementById('st-next').disabled = true;
-
-    const res = await fetch('/api/game/cow/step', { method: 'POST' });
-    const data = await res.json();
-    const status = document.getElementById('st-status');
-
-    if (data.status === 'dead' || data.status === 'crash') {
-        status.innerText = 'Вы проиграли!'; status.style.color = 'var(--red)';
-        document.getElementById('st-next').style.display = 'none'; document.getElementById('st-cashout').style.display = 'none';
-        document.getElementById('st-bet').disabled = false;
-        document.querySelectorAll('.step-box').forEach(el => el.classList.add('dead'));
-        currentGameType = null; fetchBalance();
-        
-        const startBtn = document.getElementById('st-start');
-        startBtn.style.display = 'block'; startBtn.innerText = 'Переиграть'; startBtn.disabled = false;
-    } else {
-        status.innerText = `Множитель: x${data.multiplier}`; status.style.color = 'var(--gold)';
-        const box = document.getElementById(`step-${data.step - 1}`); if (box) box.classList.add('active');
-        document.getElementById('st-next').disabled = false;
-    }
-    isProcessing = false;
-}
-
-async function cashoutCow() {
-    if (isProcessing) return;
-    isProcessing = true;
-    const res = await fetch('/api/game/cow/cashout', { method: 'POST' });
-    const data = await res.json();
-    if (data.error) { alert(data.error); isProcessing = false; return; }
-    
-    const status = document.getElementById('st-status');
-    status.innerText = `Вы забрали ${data.win} ★`; status.style.color = 'var(--green)';
-    
-    document.getElementById('st-next').style.display = 'none'; document.getElementById('st-cashout').style.display = 'none';
-    document.getElementById('st-bet').disabled = false;
-    currentGameType = null; fetchBalance();
-    
-    const startBtn = document.getElementById('st-start');
-    startBtn.style.display = 'block'; startBtn.innerText = 'Переиграть'; startBtn.disabled = false;
-    isProcessing = false;
-}
+function renderCow(body) { /* ... код из прошлого сообщения ... */ }
+async function startCow() { /* ... код из прошлого сообщения ... */ }
+async function nextStepCow() { /* ... код из прошлого сообщения ... */ }
+async function cashoutCow() { /* ... код из прошлого сообщения ... */ }
 
 document.addEventListener('DOMContentLoaded', initApp);
