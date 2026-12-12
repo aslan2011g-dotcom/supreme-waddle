@@ -1,113 +1,53 @@
-:root {
-    --bg: #0f111a; --panel: #1a1d2e;
-    --glass: rgba(255, 255, 255, 0.05); --glass-border: rgba(255, 255, 255, 0.1);
-    --primary: #7b61ff; --primary-glow: rgba(123, 97, 255, 0.5);
-    --green: #00d26a; --red: #ff4757; --gold: #feca57;
-    --text: #ffffff; --muted: #8b8e9d;
-    --common: #8b8e9d; --rare: #3498db; --epic: #9b59b6; --legendary: #f1c40f; --maker: #00d26a;
+/* --- ИНВЕНТАРЬ И ПРОДАЖА --- */
+.inventory-item {
+    position: relative; /* Для кнопки продажи */
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-
-body {
-    background-color: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding-bottom: 40px;
-    background-image: radial-gradient(circle at 50% 0%, rgba(123, 97, 255, 0.15), transparent 50%);
-    background-attachment: fixed;
+/* Кнопка продать */
+.sell-btn {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    opacity: 0;
+    transition: 0.2s;
+}
+.inventory-item:hover .sell-btn {
+    opacity: 1; /* Показываем при наведении (на ПК) */
+}
+/* На телефонах кнопка видна всегда */
+@media (max-width: 768px) {
+    .sell-btn { opacity: 1; }
 }
 
-/* Шапка */
-header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 16px 24px; margin: 16px;
-    background: var(--glass); backdrop-filter: blur(20px);
-    border: 1px solid var(--glass-border); border-radius: 20px;
-    position: sticky; top: 16px; z-index: 50;
+/* --- NFT СТИЛЬ (Дороже 100 звезд) --- */
+.rarity-nft { 
+    border: 2px solid #ff00ff; 
+    box-shadow: 0 0 15px rgba(255, 0, 255, 0.4), inset 0 0 10px rgba(255, 0, 255, 0.2);
+    background: linear-gradient(135deg, rgba(255, 0, 255, 0.1), rgba(0, 0, 0, 0.5));
 }
-.logo-text { font-size: 22px; font-weight: 900; font-style: italic; }
-.logo-text span { color: var(--primary); text-shadow: 0 0 15px var(--primary-glow); }
-.badge { background: rgba(0,0,0,0.4); padding: 8px 16px; border-radius: 12px; font-weight: bold; border: 1px solid var(--glass-border); color: var(--gold); }
 
-/* Навигация */
-.nav-tabs { display: flex; justify-content: center; gap: 10px; margin: 20px auto; max-width: 800px; padding: 0 16px; }
-.nav-btn { background: var(--glass); border: 1px solid var(--glass-border); color: var(--muted); padding: 12px 20px; border-radius: 14px; font-size: 15px; font-weight: bold; cursor: pointer; flex: 1; transition: 0.2s; }
-.nav-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 15px var(--primary-glow); }
+/* Плашка NFT */
+.rarity-nft::before {
+    content: 'NFT';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: #ff00ff;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 4px;
+    z-index: 10;
+}
 
-/* Контейнеры */
-.container { max-width: 800px; margin: 0 auto; padding: 0 16px; }
-.section-title { font-size: 24px; font-weight: 800; margin: 20px 0; text-align: center; }
-.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; }
-
-/* Карточки игр */
-.game-card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 20px; padding: 24px 16px; text-align: center; cursor: pointer; transition: 0.2s; }
-.game-card:active { transform: scale(0.96); }
-.game-card .icon { font-size: 50px; margin-bottom: 10px; }
-
-/* Кейс */
-.case-card { background: linear-gradient(135deg, rgba(123, 97, 255, 0.2), rgba(0, 0, 0, 0.5)); border: 1px solid var(--primary); border-radius: 24px; padding: 40px 20px; text-align: center; cursor: pointer; box-shadow: 0 0 30px var(--primary-glow); }
-.case-card .icon { font-size: 80px; margin-bottom: 15px; animation: float 2s infinite alternate; }
-@keyframes float { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-.case-price { background: rgba(0,0,0,0.6); padding: 8px 20px; border-radius: 20px; color: var(--gold); font-weight: bold; display: inline-block; margin-top: 15px; font-size: 18px; }
-
-/* Превью предметов */
-.case-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 10px; margin-top: 15px; }
-.preview-item { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 14px; padding: 12px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; overflow: hidden; }
-.preview-item .icon { font-size: 32px; }
-.preview-item .price { font-size: 11px; color: var(--gold); font-weight: 900; background: rgba(0,0,0,0.5); padding: 2px 8px; border-radius: 10px; }
-
-/* Инвентарь */
-.inventory-item { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 16px; padding: 16px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; overflow: hidden; }
-.inventory-item .icon { font-size: 40px; }
-.inventory-item .name { font-size: 12px; color: var(--muted); font-weight: bold; }
-.inventory-item .price { color: var(--gold); font-weight: 900; font-size: 14px; }
-
-/* Редкости */
-.rarity-common { border-bottom: 3px solid var(--common); }
-.rarity-rare { border-bottom: 3px solid var(--rare); }
-.rarity-epic { border-bottom: 3px solid var(--epic); }
-.rarity-legendary { border-bottom: 3px solid var(--legendary); box-shadow: 0 5px 15px rgba(241, 196, 15, 0.2); }
-.rarity-maker { border-bottom: 3px solid var(--maker); box-shadow: 0 5px 20px rgba(0, 210, 106, 0.3); }
-.rarity-maker::after { content: 'MAKER'; position: absolute; top: 10px; right: -25px; background: var(--maker); color: #000; font-size: 9px; font-weight: 900; padding: 3px 25px; transform: rotate(45deg); z-index: 10; }
-
-/* Модалки */
-.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
-.modal.active { display: flex; animation: fadeIn 0.2s; }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-.modal-content { background: var(--panel); border: 1px solid var(--glass-border); border-radius: 24px; padding: 24px; width: 100%; max-width: 500px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-.close-btn { position: absolute; top: 16px; right: 16px; background: var(--glass); border: 1px solid var(--glass-border); color: white; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; }
-
-/* Элементы игр */
-.game-controls { display: flex; gap: 10px; margin-top: 20px; }
-.game-controls input { background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border); color: white; padding: 16px; border-radius: 14px; width: 100px; font-size: 18px; font-weight: bold; text-align: center; }
-.btn-primary { background: var(--primary); color: white; border: none; border-radius: 14px; padding: 16px; font-size: 16px; font-weight: 800; flex: 1; cursor: pointer; transition: 0.2s; }
-.btn-green { background: var(--green); color: #000; box-shadow: 0 4px 15px rgba(0, 210, 106, 0.3); }
-
-/* Мины */
-.mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 20px; }
-.mine-cell { background: var(--glass); aspect-ratio: 1; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; border: 1px solid var(--glass-border); }
-.mine-cell.safe { background: var(--green); }
-.mine-cell.mine { background: var(--red); }
-
-/* Ракетка */
-.rocket-container { position: relative; width: 100%; height: 300px; background: rgba(0,0,0,0.3); border-radius: 16px; overflow: hidden; margin-bottom: 20px; border: 1px solid var(--glass-border); }
-.rocket-visual { position: absolute; bottom: 20%; left: 10%; font-size: 60px; transition: transform 0.1s linear; z-index: 10; }
-.rocket-visual.flying::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 20px; height: 40px; background: radial-gradient(ellipse at top, #ffcc00, #ff3b30, transparent); border-radius: 50%; animation: flame 0.1s infinite alternate; filter: blur(4px); z-index: -1; }
-@keyframes flame { from { transform: translateX(-50%) scaleY(1); } to { transform: translateX(-50%) scaleY(1.5); } }
-.mult-display { position: absolute; top: 16px; right: 16px; font-size: 32px; font-weight: 900; background: rgba(0,0,0,0.6); padding: 8px 16px; border-radius: 12px; border: 1px solid var(--glass-border); }
-.rocket-container.exploded { animation: shake 0.5s, flashRed 0.5s; }
-@keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(4px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-8px, 0, 0); } 40%, 60% { transform: translate3d(8px, 0, 0); } }
-@keyframes flashRed { 0% { background-color: rgba(255, 59, 48, 0.8); } 100% { background-color: rgba(255, 59, 48, 0); } }
-
-/* Коровка */
-.steps-container { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
-.step-box { width: 44px; height: 44px; border-radius: 12px; background: var(--glass); display: flex; align-items: center; justify-content: center; font-weight: 900; border: 1px solid var(--glass-border); }
-.step-box.active { background: var(--green); }
-.step-box.dead { background: var(--red); }
-
-/* Анимация кейса */
-.case-opening-anim { text-align: center; padding: 40px 0; }
-.case-opening-icon { font-size: 100px; animation: pop 0.5s infinite alternate; }
-@keyframes pop { from { transform: scale(1); } to { transform: scale(1.2); } }
+/* Убираем старый стиль maker, если он остался */
+.rarity-maker { display: none !important; }
