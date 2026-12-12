@@ -2,14 +2,14 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DoDEP - Casino</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DoDEP - iOS Style</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
         <div class="logo-container">
-            <div class="star-logo"></div>
+            <div class="logo-star">⭐</div>
             <div class="logo-text">Do<span>DEP</span></div>
         </div>
         <div class="balances">
@@ -19,23 +19,33 @@
     </header>
 
     <div class="main-container">
-        <div class="section-title">Популярные игры</div>
+        <div class="section-title">Игры</div>
         <div class="games-grid">
-            <div class="game-card" onclick="openGame('Мины')"><div class="icon">💣</div><h3>Мины</h3></div>
-            <div class="game-card" onclick="openGame('Апгрейд')"><div class="icon">🛡️</div><h3>Апгрейд</h3></div>
-            <div class="game-card" onclick="openGame('Рейс')"><div class="icon">✈️</div><h3>Рейс</h3></div>
-            <div class="game-card" onclick="openGame('Ракетка')"><div class="icon">🚀</div><h3>Ракетка</h3></div>
-            <div class="game-card" onclick="openGame('Коровка')"><div class="icon">🐄</div><h3>Коровка</h3></div>
-            <div class="game-card" onclick="openGame('Шторм')"><div class="icon">🔮</div><h3>Шторм</h3></div>
+            <div class="game-card" onclick="openGame('mines')">
+                <span class="icon">💣</span>
+                <h3>Мины</h3>
+            </div>
+            <div class="game-card" onclick="openGame('rocket')">
+                <span class="icon">🚀</span>
+                <h3>Ракетка</h3>
+            </div>
+            <div class="game-card disabled">
+                <span class="icon">🛡️</span>
+                <h3>Апгрейд</h3>
+            </div>
+            <div class="game-card" onclick="openGame('cow')">
+                <span class="icon">🐄</span>
+                <h3>Коровка</h3>
+            </div>
         </div>
     </div>
 
-    <!-- Окно игры -->
+    <!-- Модальное окно для игр -->
     <div id="game-modal" class="modal">
         <div class="modal-content">
             <button class="close-btn" onclick="closeGame()">✖</button>
-            <h2 id="modal-title" style="margin-bottom: 20px;">Игра</h2>
-            <div id="modal-body" class="game-area"></div>
+            <h2 id="modal-title">Игра</h2>
+            <div id="modal-body"></div>
         </div>
     </div>
 
