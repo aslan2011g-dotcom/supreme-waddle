@@ -3,48 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DoDEP - iOS Style</title>
+    <title>DoDEP - Casino</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <header>
         <div class="logo-container">
-            <div class="logo-star">⭐</div>
             <div class="logo-text">Do<span>DEP</span></div>
         </div>
         <div class="balances">
-            <div class="badge rub">₽ <span id="bal-rub">0</span></div>
             <div class="badge stars">★ <span id="bal-stars">0</span></div>
         </div>
     </header>
 
-    <div class="main-container">
-        <div class="section-title">Игры</div>
-        <div class="games-grid">
-            <div class="game-card" onclick="openGame('mines')">
-                <span class="icon">💣</span>
-                <h3>Мины</h3>
+    <div class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('games')">🎮 Игры</button>
+        <button class="nav-btn" onclick="switchTab('cases')">📦 Кейсы</button>
+        <button class="nav-btn" onclick="switchTab('inventory')">🎒 Инвентарь</button>
+    </div>
+
+    <div class="container">
+        <!-- Вкладка ИГРЫ -->
+        <div id="tab-games">
+            <div class="grid-2">
+                <div class="game-card" onclick="openGame('mines')">
+                    <span class="icon">💣</span><h3>Мины</h3>
+                </div>
+                <div class="game-card" onclick="openGame('rocket')">
+                    <span class="icon">🚀</span><h3>Ракетка</h3>
+                </div>
+                <div class="game-card" onclick="openGame('cow')">
+                    <span class="icon">🐄</span><h3>Коровка</h3>
+                </div>
             </div>
-            <div class="game-card" onclick="openGame('rocket')">
-                <span class="icon">🚀</span>
-                <h3>Ракетка</h3>
+        </div>
+
+        <!-- Вкладка КЕЙСЫ -->
+        <div id="tab-cases" style="display: none;">
+            <div class="section-title">Твой Кейс</div>
+            <div class="case-card" onclick="openCase()">
+                <div class="icon">🎁</div>
+                <h2>Открыть Кейс</h2>
+                <div class="case-price" id="case-price">50 ★</div>
             </div>
-            <div class="game-card disabled">
-                <span class="icon">🛡️</span>
-                <h3>Апгрейд</h3>
-            </div>
-            <div class="game-card" onclick="openGame('cow')">
-                <span class="icon">🐄</span>
-                <h3>Коровка</h3>
-            </div>
+
+            <div class="section-title" style="margin-top: 40px; font-size: 20px;">Что может выпасть</div>
+            <div class="case-preview-grid" id="case-preview-grid"></div>
+        </div>
+
+        <!-- Вкладка ИНВЕНТАРЬ -->
+        <div id="tab-inventory" style="display: none;">
+            <div class="section-title">Мои подарки</div>
+            <div class="grid-3" id="inventory-list"></div>
         </div>
     </div>
 
-    <!-- Модальное окно для игр -->
     <div id="game-modal" class="modal">
         <div class="modal-content">
-            <button class="close-btn" onclick="closeGame()">✖</button>
-            <h2 id="modal-title">Игра</h2>
+            <button class="close-btn" onclick="closeModal()">✖</button>
+            <h2 id="modal-title" style="margin-bottom: 20px; text-align: center;">Игра</h2>
             <div id="modal-body"></div>
         </div>
     </div>
