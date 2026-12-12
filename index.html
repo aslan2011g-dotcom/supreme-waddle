@@ -1,64 +1,109 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#09090f">
-    <title>DoDEP — Игровое пространство</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <title>DoDEP — Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <div class="logo-container">
-            <div class="logo-text">Do<span>DEP</span></div>
-        </div>
-        <div class="balances">
-            <div class="badge stars">★ <span id="bal-stars">0</span></div>
-        </div>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="DoDEP">
+        <span class="brand-mark">D</span><span>Do<span class="brand-accent">DEP</span></span>
+      </a>
+      <div class="top-actions">
+        <span class="demo-chip"><i></i> DEMO</span>
+        <button class="balance" id="balanceButton" type="button" title="Демо-баланс"><span class="star">★</span><b id="balance">1 000</b><span class="plus">+</span></button>
+        <button class="avatar" data-page="profile" aria-label="Профиль">D</button>
+      </div>
     </header>
 
-    <nav class="nav-tabs" aria-label="Основная навигация">
-        <button class="nav-btn active" type="button" onclick="switchTab('games')">🎮 Игры</button>
-        <button class="nav-btn" type="button" onclick="switchTab('cases')">📦 Кейсы</button>
-        <button class="nav-btn" type="button" onclick="switchTab('inventory')">🎒 Инвентарь</button>
-    </nav>
-
-    <main class="container">
-        <div id="tab-games">
-            <div class="grid-2">
-                <div class="game-card" role="button" tabindex="0" onclick="openGame('mines')"><span class="icon">💣</span><h3>Мины</h3></div>
-                <div class="game-card" role="button" tabindex="0" onclick="openGame('rocket')"><span class="icon">🚀</span><h3>Ракетка</h3></div>
-                <div class="game-card" role="button" tabindex="0" onclick="openGame('cow')"><span class="icon">🐄</span><h3>Коровка</h3></div>
-            </div>
+    <main>
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> ТВОЯ ИГРОВАЯ ЗОНА</div>
+            <h1>Играй. Открывай.<br><em>Забирай эмоции.</em></h1>
+            <p>Открывай кейсы, пробуй удачу в играх и собирай коллекцию подарков.</p>
+            <button class="primary-btn" data-page="cases">Смотреть кейсы <span>↗</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orb orb-one"></div><div class="orb orb-two"></div>
+            <div class="hero-gift">🎁</div><div class="hero-star star-a">✦</div><div class="hero-star star-b">✧</div>
+            <div class="hero-tag">LUCKY<br><b>DROP</b></div>
+          </div>
+          <div class="hero-bottom"><span>01 / 04</span><div class="hero-progress"><i></i></div><span>DAILY DROP</span></div>
         </div>
 
-        <div id="tab-cases" style="display: none;">
-            <div class="section-title">Твой кейс</div>
-            <div class="case-card" role="button" tabindex="0" onclick="openCase()">
-                <div class="icon">🎁</div>
-                <h2>Открыть кейс</h2>
-                <div class="case-price" id="case-price">50 ★</div>
-            </div>
-            <div class="section-title">Что может выпасть</div>
-            <div class="case-preview-grid" id="case-preview-grid"></div>
+        <div class="section-heading"><div><div class="eyebrow">НАЧНИ СЕЙЧАС</div><h2>Популярное</h2></div><button class="text-link" data-page="games">Все игры <span>→</span></button></div>
+        <div class="game-grid">
+          <button class="game-card game-mines" data-game="mines"><span class="game-label">КЛАССИКА</span><span class="game-art">💣</span><span class="game-name">Мины</span><span class="game-sub">Найди призы</span><span class="card-arrow">↗</span></button>
+          <button class="game-card game-rocket" data-game="rocket"><span class="game-label">НА ВЫЛЕТ</span><span class="game-art">🚀</span><span class="game-name">Ракетка</span><span class="game-sub">Успей забрать</span><span class="card-arrow">↗</span></button>
+          <button class="game-card game-cow" data-game="cow"><span class="game-label">РИСК / НАГРАДА</span><span class="game-art">🐮</span><span class="game-name">Коровка</span><span class="game-sub">Шаг за шагом</span><span class="card-arrow">↗</span></button>
+          <button class="game-card game-upgrade" data-page="upgrade"><span class="game-label">СОБЕРИ СВОЁ</span><span class="game-art">💎</span><span class="game-name">Апгрейд</span><span class="game-sub">Улучши подарок</span><span class="card-arrow">↗</span></button>
         </div>
 
-        <div id="tab-inventory" style="display: none;">
-            <div class="section-title">Мои подарки</div>
-            <div class="grid-3" id="inventory-list"></div>
+        <div class="promo-banner">
+          <div><span class="eyebrow">БОНУС ДНЯ</span><h3>Забери свои<br>демо-звёзды</h3><p>Попробуй открыть что-нибудь интересное.</p><button class="secondary-btn" id="dailyBonus">Получить бонус <span>＋</span></button></div>
+          <div class="bonus-visual">⭐<span>+100</span></div>
         </div>
+
+        <div class="section-heading compact"><div><div class="eyebrow">ВЫБИРАЙ НАГРАДУ</div><h2>Популярные кейсы</h2></div><button class="text-link" data-page="cases">Все кейсы <span>→</span></button></div>
+        <div class="case-grid" id="homeCases"></div>
+      </section>
+
+      <section class="page" id="page-games">
+        <div class="page-intro"><div class="eyebrow">ИГРОВАЯ КОМНАТА</div><h1>Выбирай игру<span class="accent-dot">.</span></h1><p>Каждая игра — новый шанс испытать удачу. В демо-режиме используются только виртуальные звёзды.</p></div>
+        <div class="game-grid large-games">
+          <button class="game-card game-mines" data-game="mines"><span class="game-label">01 / CLASSIC</span><span class="game-art">💣</span><span class="game-name">Мины</span><span class="game-sub">Открывай клетки и ищи кристаллы</span><span class="card-arrow">↗</span></button>
+          <button class="game-card game-rocket" data-game="rocket"><span class="game-label">02 / CRASH</span><span class="game-art">🚀</span><span class="game-name">Ракетка</span><span class="game-sub">Забери выигрыш до взлёта</span><span class="card-arrow">↗</span></button>
+          <button class="game-card game-cow" data-game="cow"><span class="game-label">03 / STEPS</span><span class="game-art">🐮</span><span class="game-name">Коровка</span><span class="game-sub">Продвигайся дальше за множителем</span><span class="card-arrow">↗</span></button>
+          <button class="game-card game-upgrade" data-page="upgrade"><span class="game-label">04 / UPGRADE</span><span class="game-art">💎</span><span class="game-name">Апгрейд</span><span class="game-sub">Обменивай предметы на более редкие</span><span class="card-arrow">↗</span></button>
+        </div>
+      </section>
+
+      <section class="page" id="page-cases">
+        <div class="page-intro"><div class="eyebrow">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Открывай кейсы<span class="accent-dot">.</span></h1><p>Выбери кейс, посмотри возможные награды и испытай удачу. Все предметы — демонстрационные.</p></div>
+        <div class="filter-row"><span class="filter active">Все кейсы</span><span class="filter">Стартовые</span><span class="filter">Премиум</span></div>
+        <div class="case-grid case-grid-page" id="allCases"></div>
+      </section>
+
+      <section class="page" id="page-upgrade">
+        <div class="page-intro"><div class="eyebrow">UPGRADE LAB</div><h1>Апгрейд подарков<span class="accent-dot">.</span></h1><p>Выбери предмет из коллекции и попробуй обменять его на более ценный.</p></div>
+        <div class="upgrade-panel">
+          <div class="upgrade-slots"><div class="upgrade-slot" id="upgradeSource"><span class="slot-plus">＋</span><small>ТВОЙ ПРЕДМЕТ</small><b>Выбери ниже</b></div><div class="upgrade-arrow">➜</div><div class="upgrade-slot target-slot" id="upgradeTarget"><span class="slot-gift">🎁</span><small>ЦЕЛЬ</small><b>Случайный приз</b></div></div>
+          <div class="chance-line"><span>Шанс успеха</span><b id="upgradeChance">—</b></div><div class="chance-track"><i id="chanceBar"></i></div>
+          <button class="primary-btn wide" id="upgradeButton" disabled>Выбери предмет</button><p class="demo-note">В демо-режиме апгрейд не влияет на реальные активы.</p>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</div><h2>Предметы для апгрейда</h2></div></div>
+        <div class="inventory-grid" id="upgradeInventory"></div>
+      </section>
+
+      <section class="page" id="page-profile">
+        <div class="page-intro"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Профиль<span class="accent-dot">.</span></h1></div>
+        <div class="profile-card"><div class="profile-avatar">D</div><div><h2>Демо-игрок</h2><p>ID: DEMO-0001 <span class="demo-chip inline">DEMO</span></p></div><span class="profile-level">LVL 1</span></div>
+        <div class="stats-grid"><div class="stat-card"><span>Баланс</span><b id="profileBalance">1 000 ★</b></div><div class="stat-card"><span>Предметы</span><b id="profileItems">0</b></div><div class="stat-card"><span>Открыто кейсов</span><b id="profileCases">0</b></div><div class="stat-card"><span>Уровень</span><b>Новичок</b></div></div>
+        <div class="profile-section"><div class="section-heading"><div><div class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</div><h2>Инвентарь</h2></div></div><div class="inventory-grid" id="profileInventory"></div></div>
+        <div class="demo-warning"><b>Это демонстрационный аккаунт</b><p>Баланс и предметы хранятся только в браузере. Пополнение, вывод и Telegram-авторизация не подключены.</p><button class="secondary-btn" id="resetDemo">Сбросить демо-прогресс</button></div>
+      </section>
     </main>
 
-    <div id="game-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-content">
-            <button class="close-btn" type="button" aria-label="Закрыть" onclick="closeModal()">✕</button>
-            <h2 id="modal-title" style="margin-bottom: 20px; text-align: center;">Игра</h2>
-            <div id="modal-body"></div>
-        </div>
-    </div>
+    <nav class="bottom-nav" aria-label="Навигация">
+      <button class="nav-item active" data-page="home"><span>⌂</span><small>Главная</small></button>
+      <button class="nav-item" data-page="games"><span>◈</span><small>Игры</small></button>
+      <button class="nav-item" data-page="cases"><span>▣</span><small>Кейсы</small></button>
+      <button class="nav-item" data-page="upgrade"><span>↗</span><small>Апгрейд</small></button>
+      <button class="nav-item" data-page="profile"><span>◉</span><small>Профиль</small></button>
+    </nav>
+  </div>
 
-    <script src="app.js"></script>
+  <div class="modal" id="modal"><div class="modal-box"><button class="modal-close" id="modalClose">×</button><div id="modalContent"></div></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
 </body>
 </html>
