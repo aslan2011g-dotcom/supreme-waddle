@@ -94,20 +94,19 @@ async function openCase() {
     const body = document.getElementById('modal-body');
     document.getElementById('modal-title').innerText = 'Открытие кейса';
     
-    // Генерируем ленту из случайных 50 предметов
+    // Генерируем 50 элементов
     let trackHtml = '';
-    const trackItems = [];
+    const itemsArr = [];
     for (let i = 0; i < 50; i++) {
         const randomItem = caseItems[Math.floor(Math.random() * caseItems.length)];
-        trackItems.push(randomItem);
-        trackHtml += `<div class="roulette-item rarity-${randomItem.rarity}"><div class="icon">${randomItem.emoji}</div><div class="price">${randomItem.price} ★</div></div>`;
+        itemsArr.push(randomItem);
+        trackHtml += `<div class="case-item-slot rarity-${randomItem.rarity}"><div class="icon">${randomItem.emoji}</div><div class="price">${randomItem.price} ★</div></div>`;
     }
 
     body.innerHTML = `
-        <div class="case-roulette-container" id="roulette-container">
-            <div class="case-roulette-track" id="roulette-track">
-                ${trackHtml}
-            </div>
+        <div class="case-roulette-container">
+            <div class="case-arrow-center"></div>
+            <div class="case-track" id="case-track">${trackHtml}</div>
         </div>
         <div id="case-result" style="text-align: center; height: 40px; font-size: 20px; font-weight: bold; color: var(--gold);"></div>
         <div id="case-btn-box" style="display: none; margin-top: 20px;">
@@ -117,48 +116,42 @@ async function openCase() {
     
     modal.classList.add('active');
 
-    // Запрос к серверу
+    // Отправляем запрос на сервер
     const res = await fetch('/api/case/open', { method: 'POST' });
     const data = await res.json();
     
     if (data.error) {
-        body.innerHTML = `<p style="text-align:center; color:var(--red); font-size: 18px; font-weight: bold;">${data.error}</p>`;
+        body.innerHTML = `<p style="text-align:center; color:var(--red);">${data.error}</p>`;
         return;
     }
 
     document.getElementById('bal-stars').innerText = data.newBalance;
-
-    // Логика анимации рулетки
-    const track = document.getElementById('roulette-track');
+    const track = document.getElementById('case-track');
     
-    // Нам нужно, чтобы выигрышный предмет был ровно под стрелкой (в центре).
-    // Ставим выигрышный предмет на 45-ю позицию.
+    // Ставим выигрыш на 45-ю позицию
     const winIndex = 45;
-    
-    // Заменяем 45-й элемент на реальный выигрыш
     const winElement = track.children[winIndex];
-    winElement.className = `roulette-item rarity-${data.item.rarity}`;
+    winElement.className = `case-item-slot rarity-${data.item.rarity}`;
     winElement.innerHTML = `<div class="icon">${data.item.emoji}</div><div class="price">${data.item.price} ★</div>`;
 
-    // Считаем позицию для прокрутки (центр экрана)
+    // Математика для остановки ровно под стрелкой
     const itemWidth = 100; // 90px + 10px gap
-    const containerWidth = document.getElementById('roulette-container').offsetWidth;
-    // Позиция 45-го элемента минус половина ширины контейнера (чтобы он встал в центр) + половина ширины элемента
+    const containerWidth = document.querySelector('.case-roulette-container').offsetWidth;
     const scrollPosition = (winIndex * itemWidth) - (containerWidth / 2) + 45;
 
-    // Запускаем анимацию через небольшую задержку, чтобы DOM прогрузился
+    // Запускаем анимацию
     setTimeout(() => {
         track.style.transform = `translateX(-${scrollPosition}px)`;
-    }, 100);
+    }, 50);
 
-    // Показываем результат после окончания анимации (4 секунды)
+    // Показываем кнопку после остановки
     setTimeout(() => {
-        document.getElementById('case-result').innerText = `Выпало: ${data.item.name} (${data.item.price} ★)`;
+        document.getElementById('case-result').innerText = `Выпало: ${data.item.name}`;
         document.getElementById('case-btn-box').style.display = 'block';
-    }, 4200);
+    }, 4100);
 }
 
-// --- УПРАВЛЕНИЕ ИГРАМИ ---
+// --- ИГРЫ ---
 function openGame(gameName) {
     if (currentGameType) return alert('Завершите текущую игру!');
     const modal = document.getElementById('game-modal');
@@ -336,7 +329,7 @@ async function cashoutRocket() {
     currentGameType = null; fetchBalance(); isProcessing = false;
 }
 
-// === КОРОВКА (ИСПРАВЛЕН БАГ С ПЕРЕИГРАТЬ) ===
+// === КОРОВКА ===
 function renderCow(body) {
     body.innerHTML = `
         <div class="cow-track-container" id="cow-track">
@@ -376,7 +369,6 @@ async function startCow() {
     document.getElementById('st-cashout').style.display = 'block';
     document.getElementById('st-status').innerText = '';
 
-    // СБРОС ВИЗУАЛА
     document.querySelectorAll('.cow-step').forEach(el => el.className = 'cow-step');
     const cow = document.getElementById('cow-sprite');
     cow.className = 'cow-sprite';
@@ -384,7 +376,6 @@ async function startCow() {
     document.getElementById('cow-track').classList.remove('shake');
     document.getElementById('cow-track').scrollTo({ left: 0, behavior: 'smooth' });
     
-    // СБРОС КНОПОК
     document.getElementById('st-next').disabled = false;
     document.getElementById('st-cashout').disabled = false;
 
