@@ -6,6 +6,7 @@ let currentMult = 1.00;
 let targetCrashPoint = 0;
 let caseItems = [];
 let casePrice = 50;
+let lastWonItem = null; // Храним предмет, который выпал в кейсе
 
 async function initApp() {
     await fetchBalance();
@@ -86,20 +87,19 @@ async function sellItem(index) {
     loadInventory();
 }
 
-// --- КЕЙСЫ (С РУЛЕТКОЙ) ---
+// --- КЕЙСЫ (С РУЛЕТКОЙ И ПРОДАЖЕЙ) ---
 async function openCase() {
     if (currentUser.balance_stars < casePrice) return alert('Мало звезд!');
     
     const modal = document.getElementById('game-modal');
     const body = document.getElementById('modal-body');
     document.getElementById('modal-title').innerText = 'Открытие кейса';
+    lastWonItem = null; // Сбрасываем предыдущий выигрыш
     
     // Генерируем 50 элементов
     let trackHtml = '';
-    const itemsArr = [];
     for (let i = 0; i < 50; i++) {
         const randomItem = caseItems[Math.floor(Math.random() * caseItems.length)];
-        itemsArr.push(randomItem);
         trackHtml += `<div class="case-item-slot rarity-${randomItem.rarity}"><div class="icon">${randomItem.emoji}</div><div class="price">${randomItem.price} ★</div></div>`;
     }
 
@@ -109,8 +109,9 @@ async function openCase() {
             <div class="case-track" id="case-track">${trackHtml}</div>
         </div>
         <div id="case-result" style="text-align: center; height: 40px; font-size: 20px; font-weight: bold; color: var(--gold);"></div>
-        <div id="case-btn-box" style="display: none; margin-top: 20px;">
+        <div id="case-btn-box" style="display: none; margin-top: 20px; gap: 10px;">
             <button class="btn-primary" onclick="closeModal()">Забрать</button>
+            <button class="btn-primary" style="background: var(--red);" onclick="sellWonItem()">Продать</button>
         </div>
     `;
     
@@ -125,6 +126,7 @@ async function openCase() {
         return;
     }
 
+    lastWonItem = data.item; // Запоминаем выигрыш
     document.getElementById('bal-stars').innerText = data.newBalance;
     const track = document.getElementById('case-track');
     
@@ -135,7 +137,7 @@ async function openCase() {
     winElement.innerHTML = `<div class="icon">${data.item.emoji}</div><div class="price">${data.item.price} ★</div>`;
 
     // Математика для остановки ровно под стрелкой
-    const itemWidth = 100; // 90px + 10px gap
+    const itemWidth = 100; 
     const containerWidth = document.querySelector('.case-roulette-container').offsetWidth;
     const scrollPosition = (winIndex * itemWidth) - (containerWidth / 2) + 45;
 
@@ -144,11 +146,47 @@ async function openCase() {
         track.style.transform = `translateX(-${scrollPosition}px)`;
     }, 50);
 
-    // Показываем кнопку после остановки
+    // Показываем кнопки после остановки
     setTimeout(() => {
         document.getElementById('case-result').innerText = `Выпало: ${data.item.name}`;
-        document.getElementById('case-btn-box').style.display = 'block';
+        document.getElementById('case-btn-box').style.display = 'flex'; // Используем flex для кнопок в ряд
     }, 4100);
+}
+
+// Функция продажи прямо из кейса
+async function sellWonItem() {
+    if (!lastWonItem) return;
+    if (!confirm(`Вы уверены, что хотите продать ${lastWonItem.name} за ${lastWonItem.price} ★?`)) return;
+
+    // Находим индекс этого предмета в инвентаре (он добавился последним)
+    const invRes = await fetch('/api/inventory');
+    const inventory = await invRes.json();
+    
+    // Ищем последний добавленный предмет с таким же id
+    let itemIndex = -1;
+    for (let i = inventory.length - 1; i >= 0; i--) {
+        if (inventory[i].id === lastWonItem.id) {
+            itemIndex = i;
+            break;
+        }
+    }
+
+    if (itemIndex === -1) return alert('Предмет не найден в инвентаре');
+
+    // Отправляем запрос на продажу
+    const res = await fetch('/api/inventory/sell', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ itemIndex })
+    });
+    const data = await res.json();
+    
+    if (data.error) return alert(data.error);
+    
+    // Обновляем баланс и закрываем окно
+    document.getElementById('bal-stars').innerText = data.newBalance;
+    alert(`Вы продали ${lastWonItem.name} за ${lastWonItem.price} ★!`);
+    closeModal();
 }
 
 // --- ИГРЫ ---
