@@ -185,3 +185,293 @@ header {
 }
 @media (hover: none) { .sell-btn { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* =========================================
+   DoDEP — PREMIUM VISUAL UPGRADE
+   ========================================= */
+
+/* Плавное появление вкладок */
+#tab-games,
+#tab-cases,
+#tab-inventory {
+    animation: tabReveal .35s ease both;
+}
+
+@keyframes tabReveal {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Появление карточек с небольшой задержкой */
+.game-card {
+    animation: cardReveal .45s ease both;
+}
+
+.game-card:nth-child(2) {
+    animation-delay: .07s;
+}
+
+.game-card:nth-child(3) {
+    animation-delay: .14s;
+}
+
+@keyframes cardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Подсветка карточек при наведении */
+.game-card:hover::before {
+    transform: scale(1.35);
+    transition: transform .4s ease;
+}
+
+.game-card:hover .icon {
+    transform: translateY(-5px) rotate(-5deg);
+    transition: transform .3s ease;
+}
+
+/* Пульсация кейса */
+.case-card:hover {
+    border-color: rgba(190,160,255,.8);
+    box-shadow:
+        0 0 25px rgba(139,92,246,.2),
+        0 18px 45px rgba(65,39,125,.2);
+    transform: translateY(-3px);
+    transition: .3s ease;
+}
+
+.case-card:active {
+    transform: scale(.98);
+}
+
+/* Эффект редкости предметов */
+.rarity-rare {
+    box-shadow: inset 0 0 18px rgba(80,168,255,.08);
+}
+
+.rarity-epic {
+    box-shadow: inset 0 0 20px rgba(189,122,255,.12);
+}
+
+.rarity-legendary {
+    animation: legendaryGlow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes legendaryGlow {
+    from {
+        box-shadow: inset 0 0 12px rgba(243,199,94,.08);
+    }
+    to {
+        box-shadow:
+            inset 0 0 25px rgba(243,199,94,.2),
+            0 0 15px rgba(243,199,94,.12);
+    }
+}
+
+/* Карточки инвентаря */
+.inventory-item {
+    animation: inventoryAppear .35s ease both;
+    transition: transform .25s ease, border-color .25s ease;
+}
+
+.inventory-item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(173,139,255,.4);
+}
+
+@keyframes inventoryAppear {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Кнопки */
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 70%;
+    height: 100%;
+    transform: skewX(-20deg);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255,255,255,.18),
+        transparent
+    );
+    transition: left .55s ease;
+}
+
+.btn-primary:hover::after {
+    left: 150%;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.1);
+}
+
+.btn-primary:active {
+    transform: scale(.97);
+}
+
+/* Игровые ячейки */
+.mine-cell {
+    position: relative;
+    overflow: hidden;
+    transition:
+        transform .18s ease,
+        background .2s ease,
+        box-shadow .2s ease;
+}
+
+.mine-cell:hover:not(.safe):not(.mine) {
+    transform: translateY(-3px);
+    border-color: rgba(173,139,255,.45);
+    box-shadow: 0 5px 16px rgba(139,92,246,.15);
+}
+
+.mine-cell.safe {
+    animation: safeReveal .3s ease;
+}
+
+.mine-cell.mine {
+    animation: mineReveal .35s ease;
+}
+
+@keyframes safeReveal {
+    0% {
+        transform: scale(.75);
+        opacity: .5;
+    }
+    70% {
+        transform: scale(1.12);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes mineReveal {
+    0% {
+        transform: scale(.7) rotate(-10deg);
+    }
+    70% {
+        transform: scale(1.15) rotate(5deg);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Множитель ракеты */
+.mult-display {
+    animation: multPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes multPulse {
+    from {
+        box-shadow: 0 0 8px rgba(155,114,255,.1);
+    }
+    to {
+        box-shadow: 0 0 22px rgba(155,114,255,.35);
+    }
+}
+
+/* Шаги коровки */
+.cow-step {
+    transition:
+        background .25s ease,
+        transform .25s ease,
+        border-color .25s ease;
+}
+
+.cow-step.active {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(57,217,138,.2);
+}
+
+/* Рулетка кейса */
+.case-item-slot {
+    transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.case-item-slot:hover {
+    border-color: rgba(173,139,255,.6);
+}
+
+/* Модальное окно */
+.modal-content {
+    animation: modalAppear .3s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Баланс */
+.badge.stars {
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.badge.stars:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 18px rgba(247,201,107,.13);
+}
+
+/* Удобство на телефонах */
+@media (max-width: 600px) {
+    .game-card:hover {
+        transform: none;
+    }
+
+    .nav-btn {
+        transition: background .2s ease, color .2s ease;
+    }
+
+    .modal-content {
+        padding: 25px 15px 20px;
+    }
+}
+
+/* Отключение лишних эффектов по настройке устройства */
+@media (prefers-reduced-motion: reduce) {
+    .game-card,
+    .inventory-item,
+    .modal-content,
+    #tab-games,
+    #tab-cases,
+    #tab-inventory {
+        animation: none !important;
+    }
+}
