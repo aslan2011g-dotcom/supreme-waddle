@@ -2,3 +2,60 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DoDEP - Casino</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Прелоадер -->
+    <div id="preloader">
+        <div class="loader-box">
+            <div class="loader-logo">Do<span>DEP</span></div>
+            <div class="loader-circle"></div>
+        </div>
+    </div>
+
+    <!-- Шапка -->
+    <header>
+        <div class="logo">Do<span>DEP</span></div>
+        <div class="balances">
+            <div class="badge rub">₽ <span id="bal-rub">0</span></div>
+            <div class="badge stars">★ <span id="bal-stars">0</span></div>
+            <button class="theme-btn" onclick="toggleTheme()">🌓</button>
+        </div>
+    </header>
+
+    <!-- Бонус-баннер -->
+    <div class="bonus-banner" id="bonus-banner" style="display:none;">
+        <h2>🎁 Приветственный бонус!</h2>
+        <p>Выбери, что хочешь получить на старт</p>
+        <div class="bonus-buttons">
+            <button class="btn primary" onclick="claimBonus('rub')">500 ₽</button>
+            <button class="btn gold" onclick="claimBonus('stars')">300 ★</button>
+        </div>
+    </div>
+
+    <!-- Сетка игр -->
+    <div class="section-title">Игры</div>
+    <div class="games-grid">
+        <div class="game-card" onclick="openGame('Мины')"><div class="icon">💣</div><h3>Мины</h3></div>
+        <div class="game-card" onclick="openGame('Апгрейд')"><div class="icon">🛡️</div><h3>Апгрейд</h3></div>
+        <div class="game-card" onclick="openGame('Рейс')"><div class="icon">✈️</div><h3>Рейс</h3></div>
+        <div class="game-card" onclick="openGame('Ракетка')"><div class="icon">🚀</div><h3>Ракетка</h3></div>
+        <div class="game-card" onclick="openGame('Коровка')"><div class="icon">🐄</div><h3>Коровка</h3></div>
+        <div class="game-card" onclick="openGame('Шторм')"><div class="icon">🔮</div><h3>Шторм</h3></div>
+    </div>
+
+    <!-- Модалка игры -->
+    <div id="game-modal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeGame()">✖</button>
+            <h2 id="modal-title" style="margin-bottom: 15px;">Игра</h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
