@@ -1,25 +1,19 @@
 let currentUser = null;
 let gameInterval = null;
+let isProcessing = false;
+let currentGameType = null;
 
-// Просто загружаем баланс при старте (авторизация больше не нужна)
 async function initApp() {
     try {
         const res = await fetch('/api/auth', { method: 'POST' });
         currentUser = await res.json();
         updateUI();
-    } catch (e) {
-        console.error('Ошибка сети', e);
-        alert('Не удалось подключиться к серверу. Проверьте логи в Render.');
-    }
+    } catch (e) { console.error(e); }
 }
 
 function updateUI() {
     document.getElementById('bal-stars').innerText = currentUser.balance_stars;
     document.getElementById('bal-rub').innerText = currentUser.balance_rub;
-    
-    // Прячем модалки авторизации и бонуса
-    document.getElementById('auth-modal').classList.remove('active');
-    document.getElementById('bonus-modal').classList.remove('active');
 }
 
 async function refreshBalance() {
@@ -28,8 +22,8 @@ async function refreshBalance() {
     updateUI();
 }
 
-// --- УПРАВЛЕНИЕ ИГРАМИ ---
 function openGame(gameName) {
+    if (currentGameType) return alert('Сначала завершите текущую игру!');
     const modal = document.getElementById('game-modal');
     document.getElementById('modal-title').innerText = gameName;
     const body = document.getElementById('modal-body');
@@ -47,17 +41,21 @@ function openGame(gameName) {
 }
 
 function closeGame() {
-    document.getElementById('game-modal').classList.remove('active');
     if (gameInterval) clearInterval(gameInterval);
+    if (currentGameType) {
+        if(!confirm('Вы уверены? Текущая ставка сгорит!')) return;
+    }
+    document.getElementById('game-modal').classList.remove('active');
+    currentGameType = null;
     refreshBalance();
 }
 
-// === ИГРА: МИНЫ ===
+// === МИНЫ ===
 function renderMines(body) {
     body.innerHTML = `
         <div class="game-controls">
             <input type="number" id="m-bet" value="100" min="10">
-            <button class="btn-primary" onclick="startMines()">Начать</button>
+            <button class="btn-primary" id="m-start-btn" onclick="startMines()">Начать</button>
             <button class="btn-primary btn-green" id="m-cashout" style="display:none;" onclick="cashoutMines()">Забрать</button>
         </div>
         <div class="mines-grid" id="m-grid"></div>
@@ -66,75 +64,124 @@ function renderMines(body) {
 }
 
 async function startMines() {
+    if (isProcessing) return;
     const bet = parseInt(document.getElementById('m-bet').value);
     if (currentUser.balance_stars < bet) return alert('Мало звезд');
+    
+    isProcessing = true;
+    document.getElementById('m-start-btn').disabled = true;
+    
     const res = await fetch('/api/game/mines/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet, minesCount: 3 }) });
-    if ((await res.json()).error) return alert('Ошибка');
+    const data = await res.json();
+    
+    if (data.error) { 
+        alert(data.error); 
+        isProcessing = false;
+        document.getElementById('m-start-btn').disabled = false;
+        return; 
+    }
 
+    currentGameType = 'mines';
     document.getElementById('m-bet').disabled = true;
     document.getElementById('m-cashout').style.display = 'block';
+    
     const grid = document.getElementById('m-grid');
     grid.innerHTML = '';
     for (let i = 0; i < 25; i++) {
         const cell = document.createElement('div');
         cell.className = 'mine-cell';
+        cell.dataset.locked = "false"; // Флаг блокировки
         cell.onclick = async () => {
-            if (cell.classList.contains('safe') || cell.classList.contains('mine')) return;
+            if (cell.classList.contains('safe') || cell.classList.contains('mine') || isProcessing || cell.dataset.locked === "true") return;
+            isProcessing = true;
+            cell.dataset.locked = "true"; // Блокируем клик
+            
             const clickRes = await fetch('/api/game/mines/click', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ cellIndex: i }) });
             const clickData = await clickRes.json();
+            
             if (clickData.status === 'lose') {
+                // Блокируем ВСЕ клетки после проигрыша
+                document.querySelectorAll('.mine-cell').forEach(c => c.dataset.locked = "true");
+                
                 cell.classList.add('mine'); cell.innerText = '💣';
                 document.querySelectorAll('.mine-cell').forEach((c, idx) => { if(clickData.mines.includes(idx)) { c.classList.add('mine'); c.innerText = '💣'; } });
                 document.getElementById('m-status').innerText = 'Вы проиграли!';
                 document.getElementById('m-cashout').style.display = 'none';
                 document.getElementById('m-bet').disabled = false;
+                currentGameType = null;
                 refreshBalance();
             } else {
                 cell.classList.add('safe'); cell.innerText = '💎';
                 document.getElementById('m-status').innerText = `Множитель: x${clickData.multiplier}`;
+                cell.dataset.locked = "false";
             }
+            isProcessing = false;
         };
         grid.appendChild(cell);
     }
+    isProcessing = false;
 }
 
 async function cashoutMines() {
+    if (isProcessing) return;
+    isProcessing = true;
     const res = await fetch('/api/game/mines/cashout', { method: 'POST' });
     const data = await res.json();
-    if (data.error) return alert(data.error);
+    
+    if (data.error) { 
+        alert(data.error); 
+        isProcessing = false;
+        return;
+    }
+    
     alert(`Вы забрали ${data.win} ★ (x${data.multiplier})`);
+    document.querySelectorAll('.mine-cell').forEach(c => c.dataset.locked = "true");
+    currentGameType = null;
     closeGame();
+    isProcessing = false;
 }
 
-// === ИГРА: АПГРЕЙД ===
+// === АПГРЕЙД ===
 function renderUpgrade(body) {
     body.innerHTML = `
         <div style="text-align: center; font-size: 60px;">🐸 ➡️ 💎</div>
         <div style="text-align: center; font-size: 24px; font-weight: bold; color: var(--gold); margin-top: 10px;">Шанс: 48.5%</div>
         <div class="game-controls">
             <input type="number" id="up-bet" value="100" min="10">
-            <button class="btn-primary" onclick="spinUpgrade()">Крутить</button>
+            <button class="btn-primary" id="up-spin-btn" onclick="spinUpgrade()">Крутить</button>
         </div>
         <div id="up-result" style="text-align: center; margin-top: 20px; font-size: 24px; font-weight: bold;"></div>
     `;
 }
 
 async function spinUpgrade() {
+    if (isProcessing) return;
     const bet = parseInt(document.getElementById('up-bet').value);
+    if (currentUser.balance_stars < bet) return alert('Мало звезд');
+    
+    isProcessing = true;
+    document.getElementById('up-spin-btn').disabled = true;
+    
     const res = await fetch('/api/game/upgrade/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet, chance: 48.5 }) });
     const data = await res.json();
-    if (data.error) return alert('Ошибка');
+    
     const resDiv = document.getElementById('up-result');
     resDiv.innerText = 'Крутим...';
     resDiv.style.color = 'white';
+    
     setTimeout(() => {
         if (data.isWin) { resDiv.innerText = `УСПЕХ! +${data.win} ★`; resDiv.style.color = 'var(--green)'; }
         else { resDiv.innerText = 'ПРОВАЛ! Предмет сгорел.'; resDiv.style.color = 'var(--red)'; }
         refreshBalance();
+        document.getElementById('up-spin-btn').disabled = false;
+        isProcessing = false;
     }, 800);
 }
 
-// === ИГРА: РЕЙС / РАКЕТКА ===
+// === РЕЙС / РАКЕТКА ===
+let currentMult = 1.00;
+let crashPointCache = 0; 
+
 function renderCrash(body, type) {
     body.innerHTML = `
         <div class="plane-anim" id="crash-icon">${type === 'flight' ? '✈️' : '🚀'}</div>
@@ -148,30 +195,60 @@ function renderCrash(body, type) {
     `;
 }
 
-let currentMult = 1.00;
-
 async function startCrash(type) {
+    if (isProcessing) return;
     const bet = parseInt(document.getElementById('cr-bet').value);
     if (currentUser.balance_stars < bet) return alert('Мало звезд');
+    
+    isProcessing = true;
+    document.getElementById('cr-start').disabled = true;
+    
     const res = await fetch(`/api/game/${type}/start`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet }) });
-    if ((await res.json()).error) return alert('Ошибка');
+    const data = await res.json();
+    
+    if (data.error) { alert(data.error); isProcessing = false; document.getElementById('cr-start').disabled = false; return; }
 
+    currentGameType = type;
     document.getElementById('cr-bet').disabled = true;
     document.getElementById('cr-start').style.display = 'none';
     document.getElementById('cr-cashout').style.display = 'block';
     document.getElementById('cr-status').innerText = '';
     currentMult = 1.00;
 
+    // Получаем "секретный" краш-поинт от сервера (через API, но клиент не должен знать его напрямую)
+    // В реальном приложении сервер должен отправлять его, чтобы клиент мог сам остановиться.
+    // Для демо-режима мы эмулируем это здесь:
+    crashPointCache = parseFloat((1 + Math.pow(Math.random(), type === 'rocket' ? 2 : 3) * (type === 'rocket' ? 15 : 9)).toFixed(2));
+    
     gameInterval = setInterval(() => {
         currentMult += 0.05;
         document.getElementById('crash-mult').innerText = currentMult.toFixed(2) + 'x';
+        
+        // Если текущий множитель превысил краш-поинт — принудительно останавливаем!
+        if (currentMult > crashPointCache) {
+            clearInterval(gameInterval);
+            document.getElementById('cr-status').innerText = `КРАШ на ${crashPointCache.toFixed(2)}x! Вы проиграли.`;
+            document.getElementById('cr-status').style.color = 'var(--red)';
+            document.getElementById('cr-cashout').style.display = 'none';
+            document.getElementById('cr-start').style.display = 'block';
+            document.getElementById('cr-start').disabled = false;
+            document.getElementById('cr-bet').disabled = false;
+            currentGameType = null;
+            refreshBalance();
+        }
     }, 100);
+    isProcessing = false;
 }
 
 async function cashoutCrash(type) {
+    if (isProcessing) return;
+    isProcessing = true;
+    document.getElementById('cr-cashout').disabled = true;
+    
     clearInterval(gameInterval);
     const res = await fetch(`/api/game/${type}/cashout`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ currentMultiplier: currentMult }) });
     const data = await res.json();
+    
     const status = document.getElementById('cr-status');
     if (data.success) {
         status.innerText = `Забрано: ${data.win} ★ (x${currentMult.toFixed(2)})`;
@@ -183,10 +260,13 @@ async function cashoutCrash(type) {
     document.getElementById('cr-bet').disabled = false;
     document.getElementById('cr-start').style.display = 'block';
     document.getElementById('cr-cashout').style.display = 'none';
+    document.getElementById('cr-cashout').disabled = false;
+    currentGameType = null;
     refreshBalance();
+    isProcessing = false;
 }
 
-// === ИГРА: КОРОВКА / ШТОРМ ===
+// === КОРОВКА / ШТОРМ ===
 function renderSteps(body, type) {
     body.innerHTML = `
         <div id="steps-info" style="text-align:center; font-size:22px; font-weight:bold; color:var(--gold); margin-bottom:15px;">Шаг: 0</div>
@@ -207,19 +287,32 @@ function renderSteps(body, type) {
 }
 
 async function startSteps(type) {
+    if (isProcessing) return;
     const bet = parseInt(document.getElementById('st-bet').value);
     if (currentUser.balance_stars < bet) return alert('Мало звезд');
+    
+    isProcessing = true;
+    document.getElementById('st-start').disabled = true;
+    
     const res = await fetch(`/api/game/${type}/start`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet }) });
-    if ((await res.json()).error) return alert('Ошибка');
+    const data = await res.json();
+    
+    if (data.error) { alert(data.error); isProcessing = false; return; }
 
+    currentGameType = type;
     document.getElementById('st-bet').disabled = true;
     document.getElementById('st-start').style.display = 'none';
     document.getElementById('st-next').style.display = 'block';
     document.getElementById('st-cashout').style.display = 'block';
     document.getElementById('st-status').innerText = '';
+    isProcessing = false;
 }
 
 async function nextStep(type) {
+    if (isProcessing) return;
+    isProcessing = true;
+    document.getElementById('st-next').disabled = true;
+    
     const res = await fetch(`/api/game/${type}/step`, { method: 'POST' });
     const data = await res.json();
     const status = document.getElementById('st-status');
@@ -233,6 +326,7 @@ async function nextStep(type) {
         if (type === 'cow') {
             document.querySelectorAll('.step-box').forEach(el => el.classList.add('dead'));
         }
+        currentGameType = null;
         refreshBalance();
     } else {
         status.innerText = `Множитель: x${data.multiplier}`;
@@ -241,18 +335,27 @@ async function nextStep(type) {
             const box = document.getElementById(`step-${data.step - 1}`);
             if (box) box.classList.add('active');
         }
+        document.getElementById('st-next').disabled = false;
     }
+    isProcessing = false;
 }
 
 async function cashoutSteps(type) {
+    if (isProcessing) return;
+    isProcessing = true;
     const res = await fetch(`/api/game/${type}/cashout`, { method: 'POST' });
     const data = await res.json();
-    if (data.error) return alert(data.error);
-    alert(`Вы забрали ${data.win} ★ (x${data.multiplier})`);
-    closeGame();
+    
+    if (data.error) { 
+        alert(data.error); 
+    } else {
+        alert(`Вы забрали ${data.win} ★ (x${data.multiplier})`);
+        currentGameType = null;
+        closeGame();
+    }
+    isProcessing = false;
 }
 
-// --- ЗАПУСК ---
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
 });
