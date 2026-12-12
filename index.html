@@ -4,55 +4,68 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DoDEP - Casino</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Прелоадер -->
-    <div id="preloader">
-        <div class="loader-box">
-            <div class="loader-logo">Do<span>DEP</span></div>
-            <div class="loader-circle"></div>
-        </div>
-    </div>
-
-    <!-- Шапка -->
     <header>
-        <div class="logo">Do<span>DEP</span></div>
+        <div class="logo-container">
+            <div class="star-logo"></div>
+            <div class="logo-text">Do<span>DEP</span></div>
+        </div>
         <div class="balances">
             <div class="badge rub">₽ <span id="bal-rub">0</span></div>
             <div class="badge stars">★ <span id="bal-stars">0</span></div>
-            <button class="theme-btn" onclick="toggleTheme()">🌓</button>
         </div>
     </header>
 
-    <!-- Бонус-баннер -->
-    <div class="bonus-banner" id="bonus-banner" style="display:none;">
-        <h2>🎁 Приветственный бонус!</h2>
-        <p>Выбери, что хочешь получить на старт</p>
-        <div class="bonus-buttons">
-            <button class="btn primary" onclick="claimBonus('rub')">500 ₽</button>
-            <button class="btn gold" onclick="claimBonus('stars')">300 ★</button>
+    <div class="main-container">
+        <div class="section-title">Популярные игры</div>
+        <div class="games-grid">
+            <div class="game-card" onclick="openGame('Мины')"><div class="icon">💣</div><h3>Мины</h3></div>
+            <div class="game-card" onclick="openGame('Апгрейд')"><div class="icon">🛡️</div><h3>Апгрейд</h3></div>
+            <div class="game-card" onclick="openGame('Рейс')"><div class="icon">✈️</div><h3>Рейс</h3></div>
+            <div class="game-card" onclick="openGame('Ракетка')"><div class="icon">🚀</div><h3>Ракетка</h3></div>
+            <div class="game-card" onclick="openGame('Коровка')"><div class="icon">🐄</div><h3>Коровка</h3></div>
+            <div class="game-card" onclick="openGame('Шторм')"><div class="icon">🔮</div><h3>Шторм</h3></div>
         </div>
     </div>
 
-    <!-- Сетка игр -->
-    <div class="section-title">Игры</div>
-    <div class="games-grid">
-        <div class="game-card" onclick="openGame('Мины')"><div class="icon">💣</div><h3>Мины</h3></div>
-        <div class="game-card" onclick="openGame('Апгрейд')"><div class="icon">🛡️</div><h3>Апгрейд</h3></div>
-        <div class="game-card" onclick="openGame('Рейс')"><div class="icon">✈️</div><h3>Рейс</h3></div>
-        <div class="game-card" onclick="openGame('Ракетка')"><div class="icon">🚀</div><h3>Ракетка</h3></div>
-        <div class="game-card" onclick="openGame('Коровка')"><div class="icon">🐄</div><h3>Коровка</h3></div>
-        <div class="game-card" onclick="openGame('Шторм')"><div class="icon">🔮</div><h3>Шторм</h3></div>
+    <!-- АВТОРИЗАЦИЯ -->
+    <div id="auth-modal" class="modal active">
+        <div class="modal-content">
+            <div class="star-logo" style="width: 60px; height: 60px; margin: 0 auto 20px;"></div>
+            <h2>Добро пожаловать</h2>
+            <p>Введите логин. Если аккаунта нет — он создастся.</p>
+            <div class="input-group">
+                <label>Ваше имя (Логин)</label>
+                <input type="text" id="auth-username" placeholder="Например: Player123">
+            </div>
+            <div class="input-group">
+                <label>Пароль (запомнится)</label>
+                <input type="password" id="auth-password" placeholder="••••••••">
+            </div>
+            <button class="btn-large" onclick="login()">Войти в игру</button>
+        </div>
     </div>
 
-    <!-- Модалка игры -->
+    <!-- БОНУС -->
+    <div id="bonus-modal" class="modal">
+        <div class="modal-content">
+            <h2>🎁 Подарок на старт!</h2>
+            <p>Выбери свою валюту для игры. Дается только один раз.</p>
+            <div style="display: flex; gap: 20px;">
+                <button class="btn-large" onclick="claimBonus('rub')" style="background: var(--green);">500 ₽</button>
+                <button class="btn-large btn-gold" onclick="claimBonus('stars')">300 ★</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ИГРА -->
     <div id="game-modal" class="modal">
         <div class="modal-content">
             <button class="close-btn" onclick="closeGame()">✖</button>
-            <h2 id="modal-title" style="margin-bottom: 15px;">Игра</h2>
-            <div id="modal-body"></div>
+            <h2 id="modal-title" style="margin-bottom: 20px;">Игра</h2>
+            <div id="modal-body" class="game-area"></div>
         </div>
     </div>
 
