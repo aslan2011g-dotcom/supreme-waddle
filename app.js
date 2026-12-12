@@ -220,7 +220,7 @@ async function cashoutMines() {
     isProcessing = false;
 }
 
-// === РАКЕТКА ===
+// === РАКЕТКА (ИСПРАВЛЕНО) ===
 function renderRocket(body) {
     body.innerHTML = `
         <div class="rocket-container" id="rocket-container">
@@ -241,7 +241,9 @@ async function startRocket() {
     const bet = parseInt(document.getElementById('r-bet').value);
     if (currentUser.balance_stars < bet) return alert('Мало звезд');
     
-    isProcessing = true; document.getElementById('r-start').disabled = true; document.getElementById('r-bet').disabled = true;
+    isProcessing = true; 
+    document.getElementById('r-start').disabled = true; 
+    document.getElementById('r-bet').disabled = true;
 
     const res = await fetch('/api/game/rocket/start', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ bet }) });
     const data = await res.json();
@@ -283,6 +285,8 @@ async function startRocket() {
             currentGameType = null; fetchBalance(); isProcessing = false;
         }
     }, 50);
+    
+    isProcessing = false; // ВАЖНО: Сбрасываем флаг, чтобы кнопка "Забрать" работала!
 }
 
 async function cashoutRocket() {
