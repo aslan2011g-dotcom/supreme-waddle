@@ -11,10 +11,81 @@ const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
 
-const DEMO_USER = { id: 1, username: 'Гость', balance_stars: 5000, balance_rub: 5000 };
+// --- НАСТРОЙКА КЕЙСА ---
+const CASE_PRICE = 50; // Кейс стоит 50 звезд
+
+// weight - шанс выпадения (чем больше, тем чаще). 
+// Сумма weight всех предметов = 250. Шанс = weight / 250 * 100%.
+const CASE_ITEMS = [
+    // Обычные (часто падают, дешевые)
+    { id: 'heart', name: 'Сердце', emoji: '💝', price: 15, weight: 45, rarity: 'common' },
+    { id: 'bear', name: 'Мишка', emoji: '🧸', price: 15, weight: 45, rarity: 'common' },
+    
+    // Необычные
+    { id: 'gift', name: 'Подарок', emoji: '🎁', price: 25, weight: 25, rarity: 'rare' },
+    { id: 'rose', name: 'Роза', emoji: '🌹', price: 25, weight: 25, rarity: 'rare' },
+    
+    // Редкие (окупают кейс)
+    { id: 'cake', name: 'Торт', emoji: '🎂', price: 50, weight: 15, rarity: 'epic' },
+    { id: 'bouquet', name: 'Букет', emoji: '💐', price: 50, weight: 15, rarity: 'epic' },
+    { id: 'champagne', name: 'Шампанское', emoji: '🍾', price: 50, weight: 15, rarity: 'epic' },
+    { id: 'rocket', name: 'Ракета', emoji: '🚀', price: 50, weight: 15, rarity: 'epic' },
+    
+    // Эпические (x2 от цены)
+    { id: 'cup', name: 'Кубок', emoji: '🏆', price: 100, weight: 8, rarity: 'legendary' },
+    { id: 'ring', name: 'Кольцо', emoji: '💍', price: 100, weight: 8, rarity: 'legendary' },
+    { id: 'diamond', name: 'Алмаз', emoji: '💎', price: 100, weight: 8, rarity: 'legendary' },
+    
+    // MAKER (Джекпот, очень редкие)
+    { id: 'statue', name: 'Статуя', emoji: '🗽', price: 359, weight: 3, rarity: 'maker' },
+    { id: 'icecream', name: 'Мороженое', emoji: '🍦', price: 300, weight: 2, rarity: 'maker' },
+    { id: 'dog', name: 'Собака', emoji: '🐕', price: 400, weight: 1, rarity: 'maker' },
+    { id: 'spaghetti', name: 'Спагетти', emoji: '🍝', price: 450, weight: 0.5, rarity: 'maker' }
+];
+
+const DEMO_USER = { 
+    id: 1, 
+    username: 'Гость', 
+    balance_stars: 5000, 
+    inventory: [] 
+};
+
 let currentGame = null;
 
 app.post('/api/auth', (req, res) => res.json(DEMO_USER));
+
+// --- ИНВЕНТАРЬ ---
+app.get('/api/inventory', (req, res) => {
+    res.json(DEMO_USER.inventory);
+});
+
+// --- КЕЙСЫ ---
+app.get('/api/case/info', (req, res) => {
+    res.json({ price: CASE_PRICE, items: CASE_ITEMS });
+});
+
+app.post('/api/case/open', async (req, res) => {
+    if (DEMO_USER.balance_stars < CASE_PRICE) return res.status(400).json({ error: 'Мало звезд' });
+    
+    DEMO_USER.balance_stars -= CASE_PRICE;
+    
+    // Логика взвешенного рандома
+    const totalWeight = CASE_ITEMS.reduce((sum, item) => sum + item.weight, 0);
+    let random = Math.random() * totalWeight;
+    let selectedItem = CASE_ITEMS[0];
+    
+    for (const item of CASE_ITEMS) {
+        if (random < item.weight) {
+            selectedItem = item;
+            break;
+        }
+        random -= item.weight;
+    }
+    
+    DEMO_USER.inventory.push({ ...selectedItem, obtainedAt: new Date() });
+    
+    res.json({ success: true, item: selectedItem, newBalance: DEMO_USER.balance_stars });
+});
 
 // --- МИНЫ ---
 app.post('/api/game/mines/start', async (req, res) => {
@@ -30,7 +101,6 @@ app.post('/api/game/mines/start', async (req, res) => {
     currentGame = { type: 'mines', mines: minePositions, opened: [], bet };
     res.json({ success: true });
 });
-// ... (логика клика и кэшаута мин остается прежней) ...
 app.post('/api/game/mines/click', async (req, res) => {
     const { cellIndex } = req.body;
     if (!currentGame || currentGame.type !== 'mines') return res.status(400).json({ error: 'Игра окончена' });
@@ -50,31 +120,23 @@ app.post('/api/game/mines/cashout', async (req, res) => {
     res.json({ success: true, win });
 });
 
-// --- РАКЕТКА (ГЛАВНОЕ ОБНОВЛЕНИЕ) ---
+// --- РАКЕТКА ---
 app.post('/api/game/rocket/start', async (req, res) => {
     const { bet } = req.body;
     if (currentGame) return res.status(400).json({ error: 'У вас уже есть игра' });
     if (DEMO_USER.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-    
     DEMO_USER.balance_stars -= bet;
-    // Генерируем точку взрыва (от 1.2x до 10.0x). Чем выше, тем реже.
     const crashPoint = (1.2 + Math.pow(Math.random(), 2) * 8.8).toFixed(2);
     currentGame = { type: 'rocket', crashPoint: parseFloat(crashPoint), bet };
-    
-    // Отправляем клиенту точку взрыва для анимации
     res.json({ success: true, crashPoint: currentGame.crashPoint });
 });
-
 app.post('/api/game/rocket/cashout', async (req, res) => {
     const { currentMultiplier } = req.body;
     if (!currentGame || currentGame.type !== 'rocket') return res.status(400).json({ error: 'Нет игры' });
-    
-    // Если клиент пытается забрать, когда уже взорвалось
     if (currentMultiplier >= currentGame.crashPoint) {
         currentGame = null;
         return res.json({ success: false, message: 'Взрыв!' });
     }
-    
     const win = Math.floor(currentGame.bet * currentMultiplier);
     DEMO_USER.balance_stars += win;
     currentGame = null;
