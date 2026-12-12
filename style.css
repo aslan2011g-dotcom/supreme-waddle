@@ -76,3 +76,22 @@
     z-index: 20;
     font-variant-numeric: tabular-nums; /* Чтобы цифры не дергались */
 }
+
+/* Стиль для редких Maker подарков */
+.rarity-maker { 
+    border-bottom: 3px solid #00d26a; 
+    box-shadow: 0 0 15px rgba(0, 210, 106, 0.3); 
+    position: relative;
+}
+.rarity-maker::after {
+    content: 'MAKER';
+    position: absolute;
+    top: 5px;
+    right: -20px;
+    background: #00d26a;
+    color: #000;
+    font-size: 8px;
+    font-weight: 900;
+    padding: 2px 20px;
+    transform: rotate(45deg);
+}
