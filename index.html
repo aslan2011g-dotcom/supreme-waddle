@@ -23,22 +23,16 @@
     </div>
 
     <div class="container">
-        <!-- Вкладка ИГРЫ -->
+        <!-- ИГРЫ -->
         <div id="tab-games">
             <div class="grid-2">
-                <div class="game-card" onclick="openGame('mines')">
-                    <span class="icon">💣</span><h3>Мины</h3>
-                </div>
-                <div class="game-card" onclick="openGame('rocket')">
-                    <span class="icon">🚀</span><h3>Ракетка</h3>
-                </div>
-                <div class="game-card" onclick="openGame('cow')">
-                    <span class="icon">🐄</span><h3>Коровка</h3>
-                </div>
+                <div class="game-card" onclick="openGame('mines')"><span class="icon">💣</span><h3>Мины</h3></div>
+                <div class="game-card" onclick="openGame('rocket')"><span class="icon">🚀</span><h3>Ракетка</h3></div>
+                <div class="game-card" onclick="openGame('cow')"><span class="icon">🐄</span><h3>Коровка</h3></div>
             </div>
         </div>
 
-        <!-- Вкладка КЕЙСЫ -->
+        <!-- КЕЙСЫ -->
         <div id="tab-cases" style="display: none;">
             <div class="section-title">Твой Кейс</div>
             <div class="case-card" onclick="openCase()">
@@ -46,12 +40,11 @@
                 <h2>Открыть Кейс</h2>
                 <div class="case-price" id="case-price">50 ★</div>
             </div>
-
             <div class="section-title" style="margin-top: 40px; font-size: 20px;">Что может выпасть</div>
             <div class="case-preview-grid" id="case-preview-grid"></div>
         </div>
 
-        <!-- Вкладка ИНВЕНТАРЬ -->
+        <!-- ИНВЕНТАРЬ -->
         <div id="tab-inventory" style="display: none;">
             <div class="section-title">Мои подарки</div>
             <div class="grid-3" id="inventory-list"></div>
