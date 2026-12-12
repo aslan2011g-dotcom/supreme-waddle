@@ -1,6 +1,5 @@
 import express from 'express';
 import pg from 'pg';
-import { validate } from '@tma.js/init-data-node';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -19,86 +18,88 @@ const pool = new Pool({
     ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false
 });
 
+// --- Инициализация БД ---
 async function initDB() {
     const client = await pool.connect();
     try {
         await client.query(`
             CREATE TABLE IF NOT EXISTS users (
-                telegram_id BIGINT PRIMARY KEY,
+                id SERIAL PRIMARY KEY,
+                username VARCHAR(50) UNIQUE NOT NULL,
+                password_hash VARCHAR(255) NOT NULL,
                 balance_stars INTEGER DEFAULT 0,
                 balance_rub INTEGER DEFAULT 0,
                 bonus_claimed BOOLEAN DEFAULT FALSE,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
             CREATE TABLE IF NOT EXISTS active_games (
-                user_id BIGINT PRIMARY KEY,
+                user_id INTEGER PRIMARY KEY,
                 game_type TEXT,
                 bet INTEGER,
                 data TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         `);
-        console.log('[DB] OK');
+        console.log('[DB] Таблицы готовы');
     } catch (err) { console.error('[DB] Error:', err); }
     finally { client.release(); }
 }
 initDB();
 
+// --- Простая авторизация ---
 const authMiddleware = async (req, res, next) => {
-    if (process.env.NODE_ENV === 'development' || !process.env.BOT_TOKEN) {
-        req.user = { id: 999999999, username: 'dev_user' };
-        return next();
-    }
-    const initData = req.headers['x-telegram-init-data'];
-    if (!initData) return res.status(401).json({ error: 'No auth' });
+    const { username, password } = req.headers;
+    if (!username || !password) return res.status(401).json({ error: 'Нет данных' });
+    
     try {
-        const result = await validate(initData, process.env.BOT_TOKEN, { expiresIn: 3600 });
-        req.user = result.user;
+        let resDb = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+        if (resDb.rows.length === 0) {
+            // Регистрация
+            await pool.query('INSERT INTO users (username, password_hash) VALUES ($1, $2)', [username, password]);
+            resDb = await pool.query('SELECT * FROM users WHERE username = $1', [username]);
+        } else {
+            // Проверка пароля
+            if (resDb.rows[0].password_hash !== password) return res.status(403).json({ error: 'Неверный пароль' });
+        }
+        req.user = resDb.rows[0];
         next();
-    } catch (err) { res.status(403).json({ error: 'Bad signature' }); }
+    } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
-async function getOrCreateUser(userId) {
-    let res = await pool.query('SELECT * FROM users WHERE telegram_id = $1', [userId]);
-    if (res.rows.length === 0) {
-        await pool.query('INSERT INTO users (telegram_id) VALUES ($1)', [userId]);
-        res = await pool.query('SELECT * FROM users WHERE telegram_id = $1', [userId]);
-    }
-    return res.rows[0];
-}
-
-app.post('/api/auth', authMiddleware, async (req, res) => {
-    try {
-        const user = await getOrCreateUser(req.user.id);
-        res.json(user);
-    } catch (err) { res.status(500).json({ error: err.message }); }
+// --- API: Авторизация ---
+app.post('/api/auth', authMiddleware, (req, res) => {
+    res.json(req.user);
 });
 
-// --- БОНУС ПРИ ВХОДЕ ---
+// --- API: Бонус ---
 app.post('/api/bonus/claim', authMiddleware, async (req, res) => {
-    const { type } = req.body; // 'rub' or 'stars'
+    const { type } = req.body;
     const userId = req.user.id;
     try {
-        const user = await getOrCreateUser(userId);
-        if (user.bonus_claimed) return res.status(400).json({ error: 'Бонус уже получен' });
-
+        if (req.user.bonus_claimed) return res.status(400).json({ error: 'Бонус уже получен' });
         if (type === 'rub') {
-            await pool.query('UPDATE users SET balance_rub = balance_rub + 500, bonus_claimed = TRUE WHERE telegram_id = $1', [userId]);
+            await pool.query('UPDATE users SET balance_rub = balance_rub + 500, bonus_claimed = TRUE WHERE id = $1', [userId]);
         } else {
-            await pool.query('UPDATE users SET balance_stars = balance_stars + 300, bonus_claimed = TRUE WHERE telegram_id = $1', [userId]);
+            await pool.query('UPDATE users SET balance_stars = balance_stars + 300, bonus_claimed = TRUE WHERE id = $1', [userId]);
         }
         res.json({ success: true });
     } catch (err) { res.status(500).json({ error: err.message }); }
 });
+
+async function getUser(userId) {
+    const res = await pool.query('SELECT * FROM users WHERE id = $1', [userId]);
+    return res.rows[0];
+}
 
 // ==================== ИГРА 1: МИНЫ ====================
 app.post('/api/game/mines/start', authMiddleware, async (req, res) => {
     const { bet, minesCount } = req.body;
     const userId = req.user.id;
     try {
-        const user = await getOrCreateUser(userId);
+        const user = await getUser(userId);
         if (user.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE telegram_id = $2', [bet, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE id = $2', [bet, userId]);
+        
         const minePositions = [];
         while (minePositions.length < minesCount) {
             const pos = Math.floor(Math.random() * 25);
@@ -143,7 +144,7 @@ app.post('/api/game/mines/cashout', authMiddleware, async (req, res) => {
         if (data.opened.length === 0) return res.status(400).json({ error: 'Open cells first' });
         const multiplier = (1 + data.opened.length * 0.2).toFixed(2);
         const win = Math.floor(game.bet * multiplier);
-        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE telegram_id = $2', [win, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE id = $2', [win, userId]);
         await pool.query('DELETE FROM active_games WHERE user_id = $1', [userId]);
         res.json({ success: true, win, multiplier });
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -154,13 +155,13 @@ app.post('/api/game/upgrade/start', authMiddleware, async (req, res) => {
     const { bet, chance } = req.body;
     const userId = req.user.id;
     try {
-        const user = await getOrCreateUser(userId);
+        const user = await getUser(userId);
         if (user.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE telegram_id = $2', [bet, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE id = $2', [bet, userId]);
         const isWin = (Math.random() * 100) <= chance;
         if (isWin) {
             const win = Math.floor(bet * (100 / chance));
-            await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE telegram_id = $2', [win, userId]);
+            await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE id = $2', [win, userId]);
             return res.json({ success: true, isWin: true, win });
         } else {
             return res.json({ success: true, isWin: false });
@@ -173,9 +174,9 @@ app.post('/api/game/flight/start', authMiddleware, async (req, res) => {
     const { bet } = req.body;
     const userId = req.user.id;
     try {
-        const user = await getOrCreateUser(userId);
+        const user = await getUser(userId);
         if (user.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE telegram_id = $2', [bet, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE id = $2', [bet, userId]);
         const crashPoint = (1 + Math.pow(Math.random(), 3) * 9).toFixed(2);
         const gameData = JSON.stringify({ crashPoint, bet });
         await pool.query(
@@ -199,7 +200,7 @@ app.post('/api/game/flight/cashout', authMiddleware, async (req, res) => {
             return res.json({ success: false, message: 'Too late' });
         }
         const win = Math.floor(data.bet * currentMultiplier);
-        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE telegram_id = $2', [win, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE id = $2', [win, userId]);
         await pool.query('DELETE FROM active_games WHERE user_id = $1', [userId]);
         res.json({ success: true, win, crashPoint: data.crashPoint });
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -210,9 +211,9 @@ app.post('/api/game/cow/start', authMiddleware, async (req, res) => {
     const { bet } = req.body;
     const userId = req.user.id;
     try {
-        const user = await getOrCreateUser(userId);
+        const user = await getUser(userId);
         if (user.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE telegram_id = $2', [bet, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE id = $2', [bet, userId]);
         const steps = Array(15).fill('safe');
         let deaths = 0;
         while (deaths < 3) {
@@ -256,7 +257,7 @@ app.post('/api/game/cow/cashout', authMiddleware, async (req, res) => {
         if (data.currentStep === 0) return res.status(400).json({ error: 'Take at least 1 step' });
         const multiplier = (1 + data.currentStep * 0.3).toFixed(2);
         const win = Math.floor(data.bet * multiplier);
-        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE telegram_id = $2', [win, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE id = $2', [win, userId]);
         await pool.query('DELETE FROM active_games WHERE user_id = $1', [userId]);
         res.json({ success: true, win, multiplier });
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -267,9 +268,9 @@ app.post('/api/game/storm/start', authMiddleware, async (req, res) => {
     const { bet } = req.body;
     const userId = req.user.id;
     try {
-        const user = await getOrCreateUser(userId);
+        const user = await getUser(userId);
         if (user.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE telegram_id = $2', [bet, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE id = $2', [bet, userId]);
         const gameData = JSON.stringify({ bet, currentMult: 1.0, crashed: false });
         await pool.query(
             'INSERT INTO active_games (user_id, game_type, bet, data) VALUES ($1, $2, $3, $4) ON CONFLICT (user_id) DO UPDATE SET game_type = $2, bet = $3, data = $4',
@@ -305,7 +306,7 @@ app.post('/api/game/storm/cashout', authMiddleware, async (req, res) => {
         const data = JSON.parse(game.data);
         if (data.currentMult <= 1.0) return res.status(400).json({ error: 'Take at least 1 step' });
         const win = Math.floor(data.bet * data.currentMult);
-        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE telegram_id = $2', [win, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE id = $2', [win, userId]);
         await pool.query('DELETE FROM active_games WHERE user_id = $1', [userId]);
         res.json({ success: true, win, multiplier: data.currentMult.toFixed(2) });
     } catch (err) { res.status(500).json({ error: err.message }); }
@@ -316,9 +317,9 @@ app.post('/api/game/rocket/start', authMiddleware, async (req, res) => {
     const { bet } = req.body;
     const userId = req.user.id;
     try {
-        const user = await getOrCreateUser(userId);
+        const user = await getUser(userId);
         if (user.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE telegram_id = $2', [bet, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars - $1 WHERE id = $2', [bet, userId]);
         const crashPoint = (1 + Math.pow(Math.random(), 2) * 15).toFixed(2);
         const gameData = JSON.stringify({ crashPoint, bet });
         await pool.query(
@@ -342,7 +343,7 @@ app.post('/api/game/rocket/cashout', authMiddleware, async (req, res) => {
             return res.json({ success: false, message: 'Crashed' });
         }
         const win = Math.floor(data.bet * currentMultiplier);
-        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE telegram_id = $2', [win, userId]);
+        await pool.query('UPDATE users SET balance_stars = balance_stars + $1 WHERE id = $2', [win, userId]);
         await pool.query('DELETE FROM active_games WHERE user_id = $1', [userId]);
         res.json({ success: true, win, crashPoint: data.crashPoint });
     } catch (err) { res.status(500).json({ error: err.message }); }
