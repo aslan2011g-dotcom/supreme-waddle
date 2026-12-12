@@ -11,24 +11,16 @@ const app = express();
 app.use(express.json());
 app.use(express.static(__dirname));
 
-const DEMO_USER = {
-    id: 1,
-    username: 'Гость',
-    balance_stars: 5000,
-    balance_rub: 5000,
-    bonus_claimed: true
-};
-
+const DEMO_USER = { id: 1, username: 'Гость', balance_stars: 5000, balance_rub: 5000 };
 let currentGame = null;
 
 app.post('/api/auth', (req, res) => res.json(DEMO_USER));
 
-// ==================== ИГРА 1: МИНЫ ====================
+// --- МИНЫ ---
 app.post('/api/game/mines/start', async (req, res) => {
     const { bet, minesCount } = req.body;
     if (currentGame) return res.status(400).json({ error: 'У вас уже есть активная игра' });
     if (DEMO_USER.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-    
     DEMO_USER.balance_stars -= bet;
     const minePositions = [];
     while (minePositions.length < minesCount) {
@@ -38,94 +30,62 @@ app.post('/api/game/mines/start', async (req, res) => {
     currentGame = { type: 'mines', mines: minePositions, opened: [], bet };
     res.json({ success: true });
 });
-
+// ... (логика клика и кэшаута мин остается прежней) ...
 app.post('/api/game/mines/click', async (req, res) => {
     const { cellIndex } = req.body;
-    
-    // Если игры нет (проиграл или забрал) — отказ
-    if (!currentGame || currentGame.type !== 'mines') {
-        return res.status(400).json({ error: 'Игра уже окончена' });
-    }
-    
-    if (currentGame.opened.includes(cellIndex)) {
-        return res.status(400).json({ error: 'Клетка уже открыта' });
-    }
-
+    if (!currentGame || currentGame.type !== 'mines') return res.status(400).json({ error: 'Игра окончена' });
+    if (currentGame.opened.includes(cellIndex)) return res.status(400).json({ error: 'Открыто' });
     if (currentGame.mines.includes(cellIndex)) {
-        const mines = currentGame.mines;
-        currentGame = null; // СРАЗУ УДАЛЯЕМ ИГРУ ПРИ ПРОИГРЫШЕ
+        const mines = currentGame.mines; currentGame = null;
         return res.json({ status: 'lose', mines });
-    } else {
-        currentGame.opened.push(cellIndex);
-        const multiplier = (1 + currentGame.opened.length * 0.2).toFixed(2);
-        return res.json({ status: 'safe', multiplier });
     }
+    currentGame.opened.push(cellIndex);
+    res.json({ status: 'safe', multiplier: (1 + currentGame.opened.length * 0.2).toFixed(2) });
 });
-
 app.post('/api/game/mines/cashout', async (req, res) => {
     if (!currentGame || currentGame.type !== 'mines') return res.status(400).json({ error: 'Нет игры' });
-    if (currentGame.opened.length === 0) return res.status(400).json({ error: 'Откройте ячейку' });
-    
-    const multiplier = (1 + currentGame.opened.length * 0.2).toFixed(2);
-    const win = Math.floor(currentGame.bet * multiplier);
+    const win = Math.floor(currentGame.bet * (1 + currentGame.opened.length * 0.2));
     DEMO_USER.balance_stars += win;
     currentGame = null;
-    
-    res.json({ success: true, win, multiplier, newBalance: DEMO_USER.balance_stars });
+    res.json({ success: true, win });
 });
 
-// ==================== ИГРА 2: АПГРЕЙД ====================
-app.post('/api/game/upgrade/start', async (req, res) => {
-    const { bet, chance } = req.body;
-    if (DEMO_USER.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-    
-    DEMO_USER.balance_stars -= bet;
-    const isWin = (Math.random() * 100) <= chance;
-    
-    if (isWin) {
-        const win = Math.floor(bet * (100 / chance));
-        DEMO_USER.balance_stars += win;
-        return res.json({ success: true, isWin: true, win, newBalance: DEMO_USER.balance_stars });
-    } else {
-        return res.json({ success: true, isWin: false, newBalance: DEMO_USER.balance_stars });
-    }
-});
-
-// ==================== ИГРА 3: РЕЙС ====================
-app.post('/api/game/flight/start', async (req, res) => {
+// --- РАКЕТКА (ГЛАВНОЕ ОБНОВЛЕНИЕ) ---
+app.post('/api/game/rocket/start', async (req, res) => {
     const { bet } = req.body;
-    if (currentGame) return res.status(400).json({ error: 'У вас уже есть активная игра' });
+    if (currentGame) return res.status(400).json({ error: 'У вас уже есть игра' });
     if (DEMO_USER.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
     
     DEMO_USER.balance_stars -= bet;
-    const crashPoint = (1 + Math.pow(Math.random(), 3) * 9).toFixed(2);
-    currentGame = { type: 'flight', crashPoint, bet };
-    res.json({ success: true });
+    // Генерируем точку взрыва (от 1.2x до 10.0x). Чем выше, тем реже.
+    const crashPoint = (1.2 + Math.pow(Math.random(), 2) * 8.8).toFixed(2);
+    currentGame = { type: 'rocket', crashPoint: parseFloat(crashPoint), bet };
+    
+    // Отправляем клиенту точку взрыва для анимации
+    res.json({ success: true, crashPoint: currentGame.crashPoint });
 });
 
-app.post('/api/game/flight/cashout', async (req, res) => {
+app.post('/api/game/rocket/cashout', async (req, res) => {
     const { currentMultiplier } = req.body;
-    if (!currentGame || currentGame.type !== 'flight') return res.status(400).json({ error: 'Нет игры' });
+    if (!currentGame || currentGame.type !== 'rocket') return res.status(400).json({ error: 'Нет игры' });
     
-    // Если клиент пытается забрать, когда уже улетел
-    if (currentMultiplier > currentGame.crashPoint) {
+    // Если клиент пытается забрать, когда уже взорвалось
+    if (currentMultiplier >= currentGame.crashPoint) {
         currentGame = null;
-        return res.json({ success: false, message: 'Самолет улетел', newBalance: DEMO_USER.balance_stars });
+        return res.json({ success: false, message: 'Взрыв!' });
     }
     
     const win = Math.floor(currentGame.bet * currentMultiplier);
     DEMO_USER.balance_stars += win;
     currentGame = null;
-    
-    res.json({ success: true, win, newBalance: DEMO_USER.balance_stars });
+    res.json({ success: true, win });
 });
 
-// ==================== ИГРА 4: КОРОВКА ====================
+// --- КОРОВКА ---
 app.post('/api/game/cow/start', async (req, res) => {
     const { bet } = req.body;
-    if (currentGame) return res.status(400).json({ error: 'У вас уже есть активная игра' });
+    if (currentGame) return res.status(400).json({ error: 'У вас уже есть игра' });
     if (DEMO_USER.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-    
     DEMO_USER.balance_stars -= bet;
     const steps = Array(15).fill('safe');
     let deaths = 0;
@@ -136,93 +96,23 @@ app.post('/api/game/cow/start', async (req, res) => {
     currentGame = { type: 'cow', steps, bet, currentStep: 0 };
     res.json({ success: true });
 });
-
 app.post('/api/game/cow/step', async (req, res) => {
     if (!currentGame || currentGame.type !== 'cow') return res.status(400).json({ error: 'Нет игры' });
-    
     if (currentGame.currentStep >= 15) return res.json({ status: 'win', multiplier: 15 });
     if (currentGame.steps[currentGame.currentStep] === 'dead') {
         currentGame = null;
-        return res.json({ status: 'dead', newBalance: DEMO_USER.balance_stars });
+        return res.json({ status: 'dead' });
     }
-    
     currentGame.currentStep++;
     res.json({ status: 'safe', step: currentGame.currentStep, multiplier: (1 + currentGame.currentStep * 0.3).toFixed(2) });
 });
-
 app.post('/api/game/cow/cashout', async (req, res) => {
     if (!currentGame || currentGame.type !== 'cow') return res.status(400).json({ error: 'Нет игры' });
-    if (currentGame.currentStep === 0) return res.status(400).json({ error: 'Сделайте шаг' });
-    
-    const multiplier = (1 + currentGame.currentStep * 0.3).toFixed(2);
-    const win = Math.floor(currentGame.bet * multiplier);
+    const win = Math.floor(currentGame.bet * (1 + currentGame.currentStep * 0.3));
     DEMO_USER.balance_stars += win;
     currentGame = null;
-    
-    res.json({ success: true, win, multiplier, newBalance: DEMO_USER.balance_stars });
-});
-
-// ==================== ИГРА 5: ШТОРМ ====================
-app.post('/api/game/storm/start', async (req, res) => {
-    const { bet } = req.body;
-    if (currentGame) return res.status(400).json({ error: 'У вас уже есть активная игра' });
-    if (DEMO_USER.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-    
-    DEMO_USER.balance_stars -= bet;
-    currentGame = { type: 'storm', bet, currentMult: 1.0 };
-    res.json({ success: true });
-});
-
-app.post('/api/game/storm/step', async (req, res) => {
-    if (!currentGame || currentGame.type !== 'storm') return res.status(400).json({ error: 'Нет игры' });
-    
-    if (Math.random() < 0.15) {
-        currentGame = null;
-        return res.json({ status: 'crash', newBalance: DEMO_USER.balance_stars });
-    }
-    
-    currentGame.currentMult += 0.2;
-    res.json({ status: 'safe', multiplier: currentGame.currentMult.toFixed(2) });
-});
-
-app.post('/api/game/storm/cashout', async (req, res) => {
-    if (!currentGame || currentGame.type !== 'storm') return res.status(400).json({ error: 'Нет игры' });
-    if (currentGame.currentMult <= 1.0) return res.status(400).json({ error: 'Сделайте шаг' });
-    
-    const win = Math.floor(currentGame.bet * currentGame.currentMult);
-    DEMO_USER.balance_stars += win;
-    currentGame = null;
-    
-    res.json({ success: true, win, multiplier: currentGame.currentMult.toFixed(2), newBalance: DEMO_USER.balance_stars });
-});
-
-// ==================== ИГРА 6: РАКЕТКА ====================
-app.post('/api/game/rocket/start', async (req, res) => {
-    const { bet } = req.body;
-    if (currentGame) return res.status(400).json({ error: 'У вас уже есть активная игра' });
-    if (DEMO_USER.balance_stars < bet) return res.status(400).json({ error: 'Мало звезд' });
-    
-    DEMO_USER.balance_stars -= bet;
-    const crashPoint = (1 + Math.pow(Math.random(), 2) * 15).toFixed(2);
-    currentGame = { type: 'rocket', crashPoint, bet };
-    res.json({ success: true });
-});
-
-app.post('/api/game/rocket/cashout', async (req, res) => {
-    const { currentMultiplier } = req.body;
-    if (!currentGame || currentGame.type !== 'rocket') return res.status(400).json({ error: 'Нет игры' });
-    
-    if (currentMultiplier > currentGame.crashPoint) {
-        currentGame = null;
-        return res.json({ success: false, message: 'Краш', newBalance: DEMO_USER.balance_stars });
-    }
-    
-    const win = Math.floor(currentGame.bet * currentMultiplier);
-    DEMO_USER.balance_stars += win;
-    currentGame = null;
-    
-    res.json({ success: true, win, newBalance: DEMO_USER.balance_stars });
+    res.json({ success: true, win });
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`🚀 Сервер DoDEP (Демо) на порту ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`🚀 Сервер на ${PORT}`));
