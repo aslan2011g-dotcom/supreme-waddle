@@ -37,7 +37,7 @@ function openModal(html){$('modalContent').innerHTML=html;$('modal').classList.a
 function closeModal(){if(raf){cancelAnimationFrame(raf);raf=null}if(gameTimer){clearInterval(gameTimer);gameTimer=null}activeRound=null;$('modal').classList.remove('open');$('modal').setAttribute('aria-hidden','true')}
 function betMarkup(){return '<div class="modal-controls"><input class="game-input" id="bet" type="number" min="10" max="500" step="10" value="50" aria-label="Ставка в демо-звёздах"><button class="primary-btn" id="startGame">Играть · 50 ★</button></div>'}
 function takeBet(){const n=Number($('bet')?.value);if(!Number.isInteger(n)||n<10||n>500){toast('Ставка должна быть от 10 до 500 ★');return null}if(n>state.balance){toast('Недостаточно демо-звёзд');return null}state.balance-=n;state.rounds++;save();return n}
-function settle(win,message){if(!activeRound)return;activeRound=null;if(win>0){state.balance+=Math.floor(win);save();toast(message||('Выигрыш +'+money(win)+' ★'))}else{save();toast(message||'Раунд завершён')}}
+function settle(win,message){activeRound=null;if(win>0){state.balance+=Math.floor(win);save();toast(message||('Выигрыш +'+money(win)+' ★'))}else{save();toast(message||'Раунд завершён')}}
 function header(id,title,desc){return '<div class="eyebrow">'+id+' / DEMO ARENA</div><h2 class="modal-title">'+title+'</h2><p class="modal-desc">'+desc+'</p>'}
 function startGame(id){
  if(id==='mines')return mines();if(id==='rocket')return rocket();if(id==='cow')return cow();if(id==='plinko')return plinko();if(id==='wheel')return wheel();if(id==='coin')return coin();if(id==='dice')return dice();if(id==='slots')return slots();if(id==='blackjack')return blackjack();
