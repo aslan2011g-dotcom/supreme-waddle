@@ -60,7 +60,57 @@ function header(id,title,desc){return '<div class="eyebrow">'+id+' / DEMO ARENA<
 function startGame(id){
  if(id==='mines')return mines();if(id==='rocket')return rocket();if(id==='cow')return cow();if(id==='wheel')return wheel();if(id==='coin')return coin();if(id==='dice')return dice();if(id==='slots')return slots();if(id==='blackjack')return blackjack();
 }
-function mines(){openModal(header('01','Мины','Открывай безопасные клетки. Чем дальше заходишь — тем выше потенциальный множитель.')+betMarkup()+'<div class="mine-progress"><span id="mineProgress">0 безопасных клеток</span><b id="mineMult">x1.00</b></div><div class="modal-grid" id="mineGrid"></div><div class="modal-result" id="gameStatus">Начни раунд</div><button class="primary-btn wide" id="cashout" disabled>Забрать выигрыш</button>');$('startGame').onclick=()=>{const bet=takeBet();if(!bet)return;activeRound={type:'mines',bet,safe:0,ended:false};const mines=new Set();while(mines.size<3)mines.add(Math.floor(Math.random()*25));const grid=$('mineGrid');grid.innerHTML='';$('startGame').disabled=true;$('gameStatus').textContent='Раунд начался';$('mineMult').textContent='x1.00';$('mineProgress').textContent='0 безопасных клеток';$('cashout').disabled=true;for(let i=0;i<25;i++){const b=document.createElement('button');b.className='modal-cell';b.textContent='?';b.onclick=()=>{if(!activeRound||activeRound.ended||b.disabled)return;b.disabled=true;if(mines.has(i)){activeRound.ended=true;b.classList.add('mine');b.textContent='×';[...grid.children].forEach((el,j)=>{if(mines.has(j)){el.classList.add('mine');el.textContent='×'}el.disabled=true});$('gameStatus').textContent='Мина! Ставка потеряна';$('cashout').disabled=true;$('startGame').disabled=false;settle(0,'Не повезло — попробуй другой раунд')}else{activeRound.safe++;const mult=1+activeRound.safe*.22;b.classList.add('safe');b.textContent='+';$('mineProgress').textContent=activeRound.safe+' безопасных клеток';$('mineMult').textContent='x'+mult.toFixed(2);$('gameStatus').textContent='Потенциально '+money(bet*mult)+' зв.';$('cashout').disabled=false}};grid.appendChild(b)};$('cashout').onclick=()=>{if(!activeRound||!activeRound.safe)return;const win=bet*(1+activeRound.safe*.22);activeRound.ended=true;[...grid.children].forEach(x=>x.disabled=true);$('cashout').disabled=true;$('startGame').disabled=false;$('gameStatus').textContent='Забрано '+money(win)+' зв.';settle(win)}}}
+function mines(){
+ openModal(header('01','Мины','Поле 4×4. Открывай безопасные плитки, избегай мин и забирай выигрыш вовремя.')+betMarkup()+
+ '<div class="mine-progress"><span id="mineProgress">0 безопасных клеток</span><b id="mineMult">x1.00</b></div>'+
+ '<div class="modal-grid mine-grid" id="mineGrid" aria-label="Игровое поле 4 на 4"></div>'+
+ '<div class="modal-result" id="gameStatus">Начни раунд</div>'+
+ '<button class="primary-btn wide" id="cashout" disabled>Забрать выигрыш</button>');
+ $('startGame').onclick=()=>{
+  const bet=takeBet();if(!bet)return;
+  activeRound={type:'mines',bet,safe:0,ended:false};
+  const mines=new Set();while(mines.size<3)mines.add(Math.floor(Math.random()*16));
+  const grid=$('mineGrid');grid.innerHTML='';
+  $('startGame').disabled=true;$('gameStatus').textContent='Раунд начался';
+  $('mineMult').textContent='x1.00';$('mineProgress').textContent='0 безопасных клеток';
+  $('cashout').disabled=true;
+  for(let i=0;i<16;i++){
+   const b=document.createElement('button');b.className='modal-cell';b.type='button';b.textContent='';b.setAttribute('aria-label','Закрытая плитка');
+   b.onclick=()=>{
+    if(!activeRound||activeRound.type!=='mines'||activeRound.ended||b.disabled)return;
+    b.disabled=true;
+    if(mines.has(i)){
+     activeRound.ended=true;b.classList.add('mine','mine-explode');b.textContent='💥';b.setAttribute('aria-label','Взрыв мины');
+     [...grid.children].forEach((el,j)=>{
+      if(mines.has(j)){
+       el.disabled=true;
+       if(j!==i){el.classList.add('mine','mine-reveal');el.textContent='💣';el.setAttribute('aria-label','Мина');}
+      }else el.disabled=true;
+     });
+     $('gameStatus').textContent='БУМ! Ты попал на мину';
+     $('cashout').disabled=true;$('startGame').disabled=false;
+     settle(0,'Мина! Ставка потеряна');
+    }else{
+     activeRound.safe++;b.classList.add('safe');b.setAttribute('aria-label','Безопасная плитка');
+     const mult=1+activeRound.safe*.22;
+     $('mineProgress').textContent=activeRound.safe+' безопасных клеток';
+     $('mineMult').textContent='x'+mult.toFixed(2);
+     $('gameStatus').textContent='Потенциально '+money(bet*mult)+' зв.';
+     $('cashout').disabled=false;
+    }
+   };
+   grid.appendChild(b);
+  }
+  $('cashout').onclick=()=>{
+   if(!activeRound||activeRound.type!=='mines'||!activeRound.safe)return;
+   const win=bet*(1+activeRound.safe*.22);activeRound.ended=true;
+   [...grid.children].forEach((el,j)=>{el.disabled=true;if(mines.has(j)){el.classList.add('mine','mine-reveal');el.textContent='💣';el.setAttribute('aria-label','Мина');}});
+   $('cashout').disabled=true;$('startGame').disabled=false;
+   $('gameStatus').textContent='Забрано '+money(win)+' зв.';
+   settle(win);
+  };
+ };
+}
 function rocket(){
  const curve=t=>Math.exp(.105*t);
  openModal(header('02','Ракетка','Запусти полёт, следи за ростом множителя и фиксируй выплату до краша.')+
