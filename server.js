@@ -14,21 +14,21 @@ app.use(express.static(__dirname));
 const CASE_PRICE = 50;
 
 const CASE_ITEMS = [
-    { id: 'heart', name: 'Сердце', emoji: '💝', price: 15, weight: 45, rarity: 'common' },
-    { id: 'bear', name: 'Мишка', emoji: '🧸', price: 15, weight: 45, rarity: 'common' },
-    { id: 'gift', name: 'Подарок', emoji: '🎁', price: 25, weight: 25, rarity: 'rare' },
-    { id: 'rose', name: 'Роза', emoji: '🌹', price: 25, weight: 25, rarity: 'rare' },
-    { id: 'cake', name: 'Торт', emoji: '🎂', price: 50, weight: 15, rarity: 'epic' },
-    { id: 'bouquet', name: 'Букет', emoji: '💐', price: 50, weight: 15, rarity: 'epic' },
-    { id: 'champagne', name: 'Шампанское', emoji: '🍾', price: 50, weight: 15, rarity: 'epic' },
-    { id: 'rocket', name: 'Ракета', emoji: '🚀', price: 50, weight: 15, rarity: 'epic' },
-    { id: 'cup', name: 'Кубок', emoji: '🏆', price: 100, weight: 8, rarity: 'legendary' },
-    { id: 'ring', name: 'Кольцо', emoji: '💍', price: 100, weight: 8, rarity: 'legendary' },
-    { id: 'diamond', name: 'Алмаз', emoji: '💎', price: 100, weight: 8, rarity: 'legendary' },
-    { id: 'statue', name: 'Статуя', emoji: '🗽', price: 359, weight: 3, rarity: 'nft' },
-    { id: 'icecream', name: 'Мороженое', emoji: '🍦', price: 300, weight: 2, rarity: 'nft' },
-    { id: 'dog', name: 'Собака', emoji: '🐕', price: 400, weight: 1, rarity: 'nft' },
-    { id: 'spaghetti', name: 'Спагетти', emoji: '🍝', price: 450, weight: 0.5, rarity: 'nft' }
+    { id: 'heart', name: 'Сердце', emoji: '❤️', price: 15, weight: 38, rarity: 'common' },
+    { id: 'bear', name: 'Мишка', emoji: '🧸', price: 18, weight: 34, rarity: 'common' },
+    { id: 'rose', name: 'Роза', emoji: '🌹', price: 22, weight: 30, rarity: 'common' },
+    { id: 'cake', name: 'Торт', emoji: '🎂', price: 28, weight: 26, rarity: 'common' },
+    { id: 'bouquet', name: 'Букет', emoji: '💐', price: 35, weight: 22, rarity: 'uncommon' },
+    { id: 'gift', name: 'Подарок', emoji: '🎁', price: 40, weight: 20, rarity: 'uncommon' },
+    { id: 'cookie', name: 'Печенье-сердечко', emoji: '🍪', price: 45, weight: 18, rarity: 'uncommon' },
+    { id: 'sparkler', name: 'Праздничный фонтан', emoji: '🎇', price: 55, weight: 16, rarity: 'uncommon' },
+    { id: 'bunny', name: 'Желейный зайчик', emoji: '🐰', price: 65, weight: 14, rarity: 'rare' },
+    { id: 'homemade-cake', name: 'Домашний торт', emoji: '🍰', price: 75, weight: 12, rarity: 'rare' },
+    { id: 'wine', name: 'Пряное вино', emoji: '🍷', price: 85, weight: 10, rarity: 'rare' },
+    { id: 'santa-hat', name: 'Шапка Санты', emoji: '🎅', price: 95, weight: 8, rarity: 'rare' },
+    { id: 'sakura', name: 'Цветок сакуры', emoji: '🌸', price: 110, weight: 6, rarity: 'epic' },
+    { id: 'calendar', name: 'Календарь', emoji: '📅', price: 125, weight: 5, rarity: 'epic' },
+    { id: 'snow-globe', name: 'Снежный шар', emoji: '❄️', price: 140, weight: 4, rarity: 'epic' }
 ];
 
 const DEMO_USER = { id: 1, username: 'Гость', balance_stars: 5000, inventory: [] };
