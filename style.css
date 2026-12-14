@@ -159,3 +159,21 @@ body{background:radial-gradient(ellipse at 12% 0%,#3a285b44,transparent 35%),rad
 .roulette-result .collectible-art{width:116px;height:116px;margin:12px auto;}
 .catalog-heading{margin-top:42px;}
 @media(max-width:680px){.gift-catalog{grid-template-columns:repeat(2,minmax(0,1fr));}.case-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* DoDEP Games-first interface */
+.hero-copy p{max-width:440px;}
+.game-grid{align-items:stretch;}
+.game-card{min-height:220px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;}
+.game-card:active{transform:scale(.985);}
+.game-card:focus-visible,.nav-item:focus-visible,.primary-btn:focus-visible{outline:2px solid #a78bfa;outline-offset:3px;}
+.bottom-nav{grid-template-columns:repeat(3,minmax(0,1fr));}
+.page-intro{margin-bottom:26px;}
+.large-games .game-card{min-height:260px;}
+.profile-card,.stats-grid,.demo-warning{max-width:760px;margin-left:auto;margin-right:auto;}
+@media(max-width:680px){
+  .game-grid,.large-games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .game-card{min-height:190px;padding:16px;}
+  .large-games .game-card{min-height:220px;}
+  .hero{min-height:360px;}
+  .bottom-nav{padding-bottom:max(8px,env(safe-area-inset-bottom));}
+}
