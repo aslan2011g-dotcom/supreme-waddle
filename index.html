@@ -29,8 +29,8 @@
           <div class="hero-copy">
             <div class="eyebrow"><span class="eyebrow-dot"></span> ТВОЯ ИГРОВАЯ ЗОНА</div>
             <h1>Играй. Открывай.<br><em>Забирай эмоции.</em></h1>
-            <p>Открывай кейсы, пробуй удачу в играх и собирай коллекцию подарков.</p>
-            <button class="primary-btn" data-page="cases">Смотреть кейсы <span>↗</span></button>
+            <p>Выбирай режим, проверяй стратегию и играй в своём темпе. Сейчас DoDEP сосредоточен на играх.</p>
+            <button class="primary-btn" data-page="games">Выбрать игру <span>↗</span></button>
           </div>
           <div class="hero-art" aria-hidden="true">
             <div class="orb orb-one"></div><div class="orb orb-two"></div>
@@ -45,7 +45,7 @@
           <button class="game-card game-mines" data-game="mines"><span class="game-label">КЛАССИКА</span><span class="game-art icon-mines"><i>✹</i><b>◆</b><em>✦</em></span><span class="game-name">Мины</span><span class="game-sub">Найди призы</span><span class="card-arrow">↗</span></button>
           <button class="game-card game-rocket" data-game="rocket"><span class="game-label">НА ВЫЛЕТ</span><span class="game-art icon-rocket"><i>➤</i><b>✦</b><em>〰</em></span><span class="game-name">Ракетка</span><span class="game-sub">Успей забрать</span><span class="card-arrow">↗</span></button>
           <button class="game-card game-cow" data-game="cow"><span class="game-label">РИСК / НАГРАДА</span><span class="game-art icon-cow"><i>♟</i><b>✦</b><em>●</em></span><span class="game-name">Коровка</span><span class="game-sub">Шаг за шагом</span><span class="card-arrow">↗</span></button>
-          <button class="game-card game-upgrade" data-page="upgrade"><span class="game-label">СОБЕРИ СВОЁ</span><span class="game-art icon-upgrade"><i>◇</i><b>✧</b><em>✦</em></span><span class="game-name">Апгрейд</span><span class="game-sub">Улучши подарок</span><span class="card-arrow">↗</span></button>
+          
         </div>
 
         <div class="promo-banner">
@@ -53,8 +53,7 @@
           <div class="bonus-visual">⭐<span>+100</span></div>
         </div>
 
-        <div class="section-heading compact"><div><div class="eyebrow">ВЫБИРАЙ НАГРАДУ</div><h2>Популярные кейсы</h2></div><button class="text-link" data-page="cases">Все кейсы <span>→</span></button></div>
-        <div class="case-grid" id="homeCases"></div>
+
       </section>
 
       <section class="page" id="page-games">
@@ -67,32 +66,10 @@
         </div>
       </section>
 
-      <section class="page" id="page-cases">
-        <div class="page-intro"><div class="eyebrow">КОЛЛЕКЦИЯ ПОДАРКОВ</div><h1>Открывай кейсы<span class="accent-dot">.</span></h1><p>Выбери кейс, посмотри возможные награды и испытай удачу. Все предметы — демонстрационные.</p></div>
-        <div class="filter-row"><span class="filter active">Все кейсы</span><span class="filter">Стартовые</span><span class="filter">Премиум</span></div>
-        <div class="case-grid case-grid-page" id="allCases"></div>
-        <div class="catalog-heading"><div class="eyebrow">ОБЫЧНЫЕ ПОДАРКИ</div><h2>Что может выпасть</h2><p>В кейсах только стандартные подарки — без NFT-версий, блокчейн-атрибутов и искусственных фонов.</p></div>
-        <div class="gift-catalog" id="giftCatalog"></div>
-      </section>
-
-      <section class="page" id="page-upgrade">
-        <div class="page-intro"><div class="eyebrow">UPGRADE LAB</div><h1>Апгрейд подарков<span class="accent-dot">.</span></h1><p>Выбери предмет из коллекции и попробуй обменять его на более ценный.</p></div>
-        <div class="upgrade-panel">
-          <div class="upgrade-slots"><div class="upgrade-slot" id="upgradeSource"><span class="slot-plus">＋</span><small>ТВОЙ ПРЕДМЕТ</small><b>Выбери ниже</b></div><div class="upgrade-arrow">➜</div><div class="upgrade-slot target-slot" id="upgradeTarget"><span class="slot-gift">🎁</span><small>ЦЕЛЬ</small><b>Случайный приз</b></div></div>
-          <div class="target-picker-head"><b>Целевой подарок</b><span>Выбери, что хочешь получить</span></div>
-          <div class="target-picker" id="upgradeTargets"></div>
-          <div class="chance-line"><span>Шанс успеха</span><b id="upgradeChance">—</b></div><div class="chance-track"><i id="chanceBar"></i></div>
-          <button class="primary-btn wide" id="upgradeButton" disabled>Выбери предмет и цель</button><p class="demo-note">В демо-режиме апгрейд не влияет на реальные активы.</p>
-        </div>
-        <div class="section-heading"><div><div class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</div><h2>Предметы для апгрейда</h2></div></div>
-        <div class="inventory-grid" id="upgradeInventory"></div>
-      </section>
-
       <section class="page" id="page-profile">
         <div class="page-intro"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Профиль<span class="accent-dot">.</span></h1></div>
         <div class="profile-card"><div class="profile-avatar">D</div><div><h2>Демо-игрок</h2><p>ID: DEMO-0001 <span class="demo-chip inline">DEMO</span></p></div><span class="profile-level">LVL 1</span></div>
-        <div class="stats-grid"><div class="stat-card"><span>Баланс</span><b id="profileBalance">1 000 ★</b></div><div class="stat-card"><span>Предметы</span><b id="profileItems">0</b></div><div class="stat-card"><span>Открыто кейсов</span><b id="profileCases">0</b></div><div class="stat-card"><span>Уровень</span><b>Новичок</b></div></div>
-        <div class="profile-section"><div class="section-heading"><div><div class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</div><h2>Инвентарь</h2></div></div><div class="inventory-grid" id="profileInventory"></div></div>
+        <div class="stats-grid"><div class="stat-card"><span>Демо-баланс</span><b id="profileBalance">1 000 ★</b></div><div class="stat-card"><span>Режим</span><b>Игры</b></div><div class="stat-card"><span>Статус</span><b>DEMO</b></div><div class="stat-card"><span>Уровень</span><b>Новичок</b></div></div>
         <div class="demo-warning"><b>Это демонстрационный аккаунт</b><p>Баланс и предметы хранятся только в браузере. Пополнение, вывод и Telegram-авторизация не подключены.</p><button class="secondary-btn" id="resetDemo">Сбросить демо-прогресс</button></div>
       </section>
     </main>
@@ -100,8 +77,6 @@
     <nav class="bottom-nav" aria-label="Навигация">
       <button class="nav-item active" data-page="home"><span>⌂</span><small>Главная</small></button>
       <button class="nav-item" data-page="games"><span>◈</span><small>Игры</small></button>
-      <button class="nav-item" data-page="cases"><span>▣</span><small>Кейсы</small></button>
-      <button class="nav-item" data-page="upgrade"><span>↗</span><small>Апгрейд</small></button>
       <button class="nav-item" data-page="profile"><span>◉</span><small>Профиль</small></button>
     </nav>
   </div>
