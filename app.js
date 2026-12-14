@@ -14,9 +14,18 @@ const games=[
  {id:'slots',name:'Слоты',sub:'Собери выигрышную комбинацию',label:'REELS',tag:'ARCADE',group:'luck',colors:['#6d2d55','#2b1d49','#ff7eb9']},
  {id:'blackjack',name:'Блэкджек',sub:'Сыграй против дилера и приблизься к 21',label:'21',tag:'CARDS',group:'classic',colors:['#1b6354','#16353e','#6de2b1']}
 ];
-function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY));if(s&&Number.isFinite(s.balance))return{balance:1000,bonus:false,rounds:0,...s}}catch(e){}return{balance:1000,bonus:false,rounds:0}}
+function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY));if(s&&Number.isFinite(s.balance))return{balance:1000,bonus:false,rounds:0,history:[],...s}}catch(e){}return{balance:1000,bonus:false,rounds:0,history:[]}}
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state))}catch(e){}renderStats()}
-function renderStats(){if($('balance'))$('balance').textContent=money(state.balance);if($('profileBalance'))$('profileBalance').textContent=money(state.balance)+' зв.';if($('roundCount'))$('roundCount').textContent=state.rounds}
+function renderStats(){
+ if($('balance'))$('balance').textContent=money(state.balance);
+ if($('profileBalance'))$('profileBalance').textContent=money(state.balance)+' зв.';
+ if($('roundCount'))$('roundCount').textContent=state.rounds;
+ const history=Array.isArray(state.history)?state.history:[];
+ if($('winCount'))$('winCount').textContent=history.filter(x=>x.result==='win').length;
+ if($('lossCount'))$('lossCount').textContent=history.filter(x=>x.result==='loss').length;
+ if($('payoutTotal'))$('payoutTotal').textContent=money(history.reduce((n,x)=>n+(x.payout||0),0))+' зв.';
+ if($('historyList'))$('historyList').innerHTML=history.length?history.slice(0,12).map(x=>'<div class="history-row"><span class="history-status '+x.result+'"></span><span class="history-copy"><b>'+x.game+'</b><small>'+new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small></span><strong class="'+(x.result==='win'?'positive':'negative')+'">'+(x.result==='win'?'+':'−')+money(x.payout)+' зв.</strong></div>').join(''):'<div class="history-empty">Здесь появятся результаты твоих демо-раундов.</div>';
+}
 function toast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 const gameGlyphs={mines:'💣',rocket:'🚀',cow:'🐮',plinko:'🎯',wheel:'🎡',coin:'🪙',dice:'🎲',slots:'🎰',blackjack:'🃏'};
 function card(g){return '<button class="game-card" data-game="'+g.id+'" style="--card-a:'+g.colors[0]+';--card-b:'+g.colors[1]+';--glow:'+g.colors[2]+'"><span class="game-label">'+g.label+' / DEMO</span><span class="game-art game-art-glyph" role="img" aria-label="'+g.name+'">'+(gameGlyphs[g.id]||'🎮')+'</span><span class="game-name">'+g.name+'</span><span class="game-sub">'+g.sub+'</span><span class="game-tag">'+g.tag+'</span></button>'}
@@ -38,7 +47,15 @@ function outcomeEffect(win,message){
  if(win>0){const conf=root.querySelector('.outcome-confetti');for(let i=0;i<54;i++){const p=document.createElement('i');p.style.setProperty('--x',Math.random()*100+'%');p.style.setProperty('--delay',Math.random()*.75+'s');p.style.setProperty('--rot',Math.random()*720+'deg');conf.appendChild(p)}}
  clearTimeout(outcomeEffect.timer);outcomeEffect.timer=setTimeout(()=>{root.classList.remove('visible');root.innerHTML=''},win>0?2300:1500);
 }
-function settle(win,message){activeRound=null;if(win>0){state.balance+=Math.floor(win);save();outcomeEffect(win,message);toast(message||('Выигрыш +'+money(win)+' зв.'))}else{save();outcomeEffect(0,message);toast(message||'Раунд завершён')}}
+function settle(win,message){
+ const round=activeRound,paid=Math.max(0,Math.floor(win||0));
+ state.history=Array.isArray(state.history)?state.history:[];
+ state.history.unshift({game:round?.type||'Раунд',result:paid>0?'win':'loss',payout:paid,at:Date.now(),message:message||''});
+ state.history=state.history.slice(0,30);
+ activeRound=null;
+ if(paid>0){state.balance+=paid;save();outcomeEffect(paid,message);toast(message||('Выигрыш +'+money(paid)+' зв.'))}
+ else{save();outcomeEffect(0,message);toast(message||'Раунд завершён')}
+}
 function header(id,title,desc){return '<div class="eyebrow">'+id+' / DEMO ARENA</div><h2 class="modal-title">'+title+'</h2><p class="modal-desc">'+desc+'</p>'}
 function startGame(id){
  if(id==='mines')return mines();if(id==='rocket')return rocket();if(id==='cow')return cow();if(id==='plinko')return plinko();if(id==='wheel')return wheel();if(id==='coin')return coin();if(id==='dice')return dice();if(id==='slots')return slots();if(id==='blackjack')return blackjack();
@@ -126,5 +143,5 @@ document.addEventListener('click',e=>{const preset=e.target.closest('[data-bet]'
 $('modalClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 $('dailyBonus').onclick=()=>{if(state.bonus)return toast('Бонус уже получен');state.bonus=true;state.balance+=100;save();$('dailyBonus').disabled=true;$('dailyBonus').textContent='Бонус получен ✓';toast('+100 демо-звёзд')};
 $('balanceButton').onclick=()=>toast('Это виртуальный демо-баланс');
-$('resetDemo').onclick=()=>{if(!confirm('Сбросить демо-прогресс?'))return;state={balance:1000,bonus:false,rounds:0};save();$('dailyBonus').disabled=false;$('dailyBonus').textContent='Получить +100';toast('Прогресс сброшен')};
+$('resetDemo').onclick=()=>{if(!confirm('Сбросить демо-прогресс?'))return;state={balance:1000,bonus:false,rounds:0,history:[]};save();$('dailyBonus').disabled=false;$('dailyBonus').textContent='Получить +100';toast('Прогресс сброшен')};
 document.body.insertAdjacentHTML('beforeend','<div id="dodep-outcome" aria-live="assertive"></div>');renderGames();renderStats();if(state.bonus){$('dailyBonus').disabled=true;$('dailyBonus').textContent='Бонус получен ✓'}
