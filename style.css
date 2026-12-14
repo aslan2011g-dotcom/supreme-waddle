@@ -438,3 +438,76 @@ button:focus-visible{outline:2px solid #d5b6ff;outline-offset:4px}
 .rocket-stage.cashed .rocket-ship{filter:drop-shadow(0 0 24px #70efc1)}
 @media(max-width:600px){.rocket-stage{height:245px}.rocket-hud b{font-size:17px}.rocket-ship{width:66px;height:90px}}
 @media(prefers-reduced-motion:reduce){.rocket-stars,.rocket-stage.launching .rocket-ship,.rocket-stage.launching .rocket-trail,.rocket-cash:not(:disabled){animation:none!important}}
+
+
+/* Premium CSS-built rocket model — replaces the old sprite artwork */
+.rocket-ship{
+  z-index:4;left:10%;bottom:10%;width:92px;height:142px;
+  background:none!important;background-image:none!important;
+  background-size:initial!important;mix-blend-mode:normal;
+  filter:none;object-fit:initial;overflow:visible;
+  transform:translate(var(--flight-x,0),calc(var(--flight-y,0) * -1));
+  transition:transform .09s linear;pointer-events:none;will-change:transform;
+}
+.rocket-ship:before,.rocket-ship:after{content:none!important;display:none!important}
+.rocket-model{position:absolute;inset:0;transform-origin:50% 65%;filter:drop-shadow(0 10px 13px #020817aa)}
+.rocket-stage.launching .rocket-model{animation:rocketModelFloat 1.15s ease-in-out infinite alternate}
+.rocket-body{
+  position:absolute;z-index:3;left:27px;top:24px;width:39px;height:91px;
+  border-radius:48% 48% 35% 35%;
+  background:linear-gradient(90deg,#667caa 0%,#dce8f8 18%,#fff 42%,#c6d6ef 69%,#657da9 100%);
+  border:1px solid #f5fbffb8;box-shadow:inset 4px 0 7px #fff9,inset -5px 0 8px #344c7c88,0 0 16px #75dfff44;
+  overflow:visible;
+}
+.rocket-nose{
+  position:absolute;left:0;top:-25px;width:0;height:0;
+  border-left:19px solid transparent;border-right:19px solid transparent;
+  border-bottom:29px solid #dce8f8;filter:drop-shadow(0 -2px 2px #fff9);
+}
+.rocket-window{
+  position:absolute;left:9px;top:23px;width:21px;height:21px;border-radius:50%;
+  border:4px solid #536e9f;
+  background:radial-gradient(circle at 32% 27%,#f4ffff 0 8%,#8df1ff 22%,#2687c5 58%,#102b58 100%);
+  box-shadow:0 0 0 2px #f7fbff,0 0 15px #70eaffaa,inset -3px -3px 5px #071a42;
+}
+.rocket-band{position:absolute;left:1px;right:1px;top:56px;height:7px;background:linear-gradient(90deg,#8b5cff,#d7c6ff 48%,#8057e9);box-shadow:0 1px 3px #29365b}
+.rocket-insignia{position:absolute;left:13px;top:70px;width:13px;height:13px;border:2px solid #637ba8;border-radius:50%;background:linear-gradient(135deg,#fff,#a9c5e8)}
+.rocket-fin{
+  position:absolute;z-index:2;top:83px;width:31px;height:42px;
+  background:linear-gradient(135deg,#ff8eaf,#db3f79 55%,#7d285d);
+  border:1px solid #ffc2d6;filter:drop-shadow(0 3px 3px #02081788);
+}
+.rocket-fin-left{left:10px;clip-path:polygon(100% 0,100% 100%,0 100%,18% 44%)}
+.rocket-fin-right{right:7px;clip-path:polygon(0 0,100% 44%,82% 100%,0 100%)}
+.rocket-nozzle{
+  position:absolute;z-index:4;left:35px;top:105px;width:24px;height:17px;
+  border-radius:2px 2px 9px 9px;background:linear-gradient(90deg,#52617f,#dce5f2 45%,#687895);
+  border:1px solid #d6e3f7;
+}
+.rocket-flame{
+  position:absolute;z-index:1;left:32px;top:113px;width:30px;height:48px;
+  clip-path:polygon(20% 0,80% 0,100% 42%,52% 100%,0 42%);
+  background:linear-gradient(180deg,#fff8b7 0%,#75eaff 24%,#638dff 58%,#a05bff 100%);
+  filter:drop-shadow(0 0 10px #69eaff);
+  transform-origin:50% 0;animation:rocketFlamePulse .16s ease-in-out infinite alternate;
+}
+.rocket-flame i{
+  position:absolute;inset:0 8px 8px;
+  clip-path:polygon(20% 0,80% 0,100% 42%,50% 100%,0 42%);
+  background:linear-gradient(#fff 0%,#fff1a8 40%,#ff9b63 100%);
+}
+.rocket-flame b{
+  position:absolute;left:12px;top:0;width:6px;height:23px;border-radius:50%;
+  background:#fff;filter:blur(2px);opacity:.9;
+}
+.rocket-engine-core{position:absolute;z-index:5;left:42px;top:111px;width:9px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 5px #75eaffaa}
+.rocket-stage.launching .rocket-flame{animation:rocketFlamePulse .13s ease-in-out infinite alternate,rocketFlameWaver .31s ease-in-out infinite alternate}
+.rocket-stage.crashed .rocket-model{animation:rocketModelBreak .48s ease-in forwards}
+.rocket-stage.crashed .rocket-flame{opacity:0}
+.rocket-stage.cashed .rocket-flame{filter:drop-shadow(0 0 15px #75ffd4)}
+@keyframes rocketModelFloat{from{transform:translateY(1px) rotate(-1deg)}to{transform:translateY(-5px) rotate(1deg)}}
+@keyframes rocketFlamePulse{from{transform:scaleX(.82) scaleY(.88);opacity:.85}to{transform:scaleX(1.12) scaleY(1.13);opacity:1}}
+@keyframes rocketFlameWaver{from{margin-left:-2px}to{margin-left:2px}}
+@keyframes rocketModelBreak{to{transform:rotate(72deg) scale(.8);opacity:0}}
+@media(max-width:600px){.rocket-ship{width:82px;height:128px}.rocket-body{transform:scale(.91);transform-origin:top left}.rocket-fin{transform:scale(.91);transform-origin:top left}.rocket-flame{transform:scale(.91);transform-origin:top center}}
+@media(prefers-reduced-motion:reduce){.rocket-model,.rocket-flame{animation:none!important}}
