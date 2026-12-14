@@ -49,7 +49,7 @@ function cow(){
   $('startGame').disabled=true;$('cowStep').disabled=false;$('cowCash').disabled=true;
   $('cowMult').textContent='x1.00';$('cowStatus').textContent='Выбери следующую плитку';
   $('cowCharacter').className='cow-character';
-  $('cowCharacter').style.setProperty('--cow-x','0%');
+  $('cowCharacter').style.left='9%';
   $('cowTiles').innerHTML=tiles.map((t,i)=>'<div class="cow-tile" data-tile="'+i+'"><span>'+t.mult.toFixed(2)+'x</span><i></i></div>').join('');
   $('cowStep').onclick=()=>{
    if(!activeRound||activeRound.type!=='cow')return;
@@ -63,7 +63,7 @@ function cow(){
    }
    tile.done=true;el.classList.add('passed');activeRound.step++;
    const mult=tile.mult;
-   $('cowCharacter').style.setProperty('--cow-x',(index+1)*100+'%');
+   $('cowCharacter').style.left='calc(9% + '+(index*11.3)+'%)';
    $('cowCharacter').classList.remove('cow-hop');void $('cowCharacter').offsetWidth;$('cowCharacter').classList.add('cow-hop');
    $('cowMult').textContent='x'+mult.toFixed(2);
    $('cowStatus').textContent='Плитка '+activeRound.step+' · выплата '+money(bet*mult)+' зв.';
