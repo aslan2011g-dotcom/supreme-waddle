@@ -3,86 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101116">
-  <title>DoDEP — Demo</title>
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="DoDEP — игровая арена. Только демо-звёзды.">
+  <title>DoDEP — Game Arena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#home" aria-label="DoDEP">
-        <span class="brand-mark">D</span><span>Do<span class="brand-accent">DEP</span></span>
-      </a>
-      <div class="top-actions">
-        <span class="demo-chip"><i></i> DEMO</span>
-        <button class="balance" id="balanceButton" type="button" title="Демо-баланс"><span class="star">★</span><b id="balance">1 000</b><span class="plus">+</span></button>
-        <button class="avatar" data-page="profile" aria-label="Профиль">D</button>
-      </div>
-    </header>
-
-    <main>
-      <section class="page active" id="page-home">
-        <div class="hero">
-          <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-dot"></span> ТВОЯ ИГРОВАЯ ЗОНА</div>
-            <h1>Играй. Открывай.<br><em>Забирай эмоции.</em></h1>
-            <p>Выбирай режим, проверяй стратегию и играй в своём темпе. Сейчас DoDEP сосредоточен на играх.</p>
-            <button class="primary-btn" data-page="games">Выбрать игру <span>↗</span></button>
-          </div>
-          <div class="hero-art" aria-hidden="true">
-            <div class="orb orb-one"></div><div class="orb orb-two"></div>
-            <div class="hero-gift">🎁</div><div class="hero-star star-a">✦</div><div class="hero-star star-b">✧</div>
-            <div class="hero-tag">LUCKY<br><b>DROP</b></div>
-          </div>
-          <div class="hero-bottom"><span>01 / 04</span><div class="hero-progress"><i></i></div><span>DAILY DROP</span></div>
-        </div>
-
-        <div class="section-heading"><div><div class="eyebrow">НАЧНИ СЕЙЧАС</div><h2>Популярное</h2></div><button class="text-link" data-page="games">Все игры <span>→</span></button></div>
-        <div class="game-grid">
-          <button class="game-card game-mines" data-game="mines"><span class="game-label">КЛАССИКА</span><span class="game-art icon-mines"><i>✹</i><b>◆</b><em>✦</em></span><span class="game-name">Мины</span><span class="game-sub">Найди призы</span><span class="card-arrow">↗</span></button>
-          <button class="game-card game-rocket" data-game="rocket"><span class="game-label">НА ВЫЛЕТ</span><span class="game-art icon-rocket"><i>➤</i><b>✦</b><em>〰</em></span><span class="game-name">Ракетка</span><span class="game-sub">Успей забрать</span><span class="card-arrow">↗</span></button>
-          <button class="game-card game-cow" data-game="cow"><span class="game-label">РИСК / НАГРАДА</span><span class="game-art icon-cow"><i>♟</i><b>✦</b><em>●</em></span><span class="game-name">Коровка</span><span class="game-sub">Шаг за шагом</span><span class="card-arrow">↗</span></button>
-          
-        </div>
-
-        <div class="promo-banner">
-          <div><span class="eyebrow">БОНУС ДНЯ</span><h3>Забери свои<br>демо-звёзды</h3><p>Попробуй открыть что-нибудь интересное.</p><button class="secondary-btn" id="dailyBonus">Получить бонус <span>＋</span></button></div>
-          <div class="bonus-visual">⭐<span>+100</span></div>
-        </div>
-
-
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<div class="app-shell">
+  <header class="topbar">
+    <a class="brand" href="#home" data-page="home"><span class="brand-mark">D</span><span>Do<span>DEP</span></span></a>
+    <div class="top-actions"><span class="demo-chip"><i></i> DEMO MODE</span><button class="balance" id="balanceButton"><span class="balance-gem"></span><b id="balance">1 000</b><span class="balance-plus">+</span></button><button class="avatar" data-page="profile">D</button></div>
+  </header>
+  <main>
+    <section class="page active" id="page-home">
+      <section class="hero">
+        <div class="hero-copy"><div class="eyebrow"><i></i> DIGITAL PLAYGROUND</div><h1>Твоя игра.<br><span>Твои правила.</span></h1><p>Залетай на арену, выбирай режим и лови свой момент. Восемь быстрых игр — один яркий игровой мир.</p><button class="primary-btn" data-page="games">Открыть арену <span>↗</span></button><div class="hero-meta"><span><b>08</b> ИГР</span><span class="meta-divider"></span><span><b>100%</b> DEMO</span><span class="meta-divider"></span><span><b>∞</b> FUN</span></div></div>
+        <div class="hero-art" aria-hidden="true"><div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div><div class="hero-crystal"><svg viewBox="0 0 260 280" role="img"><defs><linearGradient id="crystalA" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff4b1"/><stop offset=".38" stop-color="#ffb44f"/><stop offset="1" stop-color="#f34b9b"/></linearGradient><linearGradient id="crystalB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffef9a"/><stop offset="1" stop-color="#ff6d9d"/></linearGradient></defs><path d="M130 9 226 76 207 204 130 269 48 204 31 76Z" fill="url(#crystalA)" stroke="#fff4c4" stroke-width="3"/><path d="m31 76 99 24 96-24-96-67Z" fill="#fff2b0" opacity=".72"/><path d="m130 100 77-24-19 128-58 65Z" fill="#e84e9a" opacity=".55"/><path d="m31 76 99 24-1 169-81-65Z" fill="#ffdc72" opacity=".48"/><path d="m130 100 0 169 77-65-19-128Z" fill="url(#crystalB)" opacity=".7"/><path d="m31 76 99 24 96-24" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/></svg></div><span class="spark spark-a"></span><span class="spark spark-b"></span><span class="hero-float">LEVEL UP</span><span class="hero-orbit">✦</span></div>
+        <div class="hero-bottom"><span>01 — PLAY</span><span class="hero-line"></span><span>WELCOME TO DoDEP</span></div>
       </section>
-
-      <section class="page" id="page-games">
-        <div class="page-intro"><div class="eyebrow">ИГРОВАЯ КОМНАТА</div><h1>Выбирай игру<span class="accent-dot">.</span></h1><p>Каждая игра — новый шанс испытать удачу. В демо-режиме используются только виртуальные звёзды.</p></div>
-        <div class="game-grid large-games">
-          <button class="game-card game-mines" data-game="mines"><span class="game-label">01 / CLASSIC</span><span class="game-art icon-mines"><i>✹</i><b>◆</b><em>✦</em></span><span class="game-name">Мины</span><span class="game-sub">Открывай клетки и ищи кристаллы</span><span class="card-arrow">↗</span></button>
-          <button class="game-card game-rocket" data-game="rocket"><span class="game-label">02 / CRASH</span><span class="game-art icon-rocket"><i>➤</i><b>✦</b><em>〰</em></span><span class="game-name">Ракетка</span><span class="game-sub">Забери выигрыш до взлёта</span><span class="card-arrow">↗</span></button>
-          <button class="game-card game-cow" data-game="cow"><span class="game-label">03 / STEPS</span><span class="game-art icon-cow"><i>♟</i><b>✦</b><em>●</em></span><span class="game-name">Коровка</span><span class="game-sub">Продвигайся дальше за множителем</span><span class="card-arrow">↗</span></button>
-          
-        </div>
-      </section>
-
-      <section class="page" id="page-profile">
-        <div class="page-intro"><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Профиль<span class="accent-dot">.</span></h1></div>
-        <div class="profile-card"><div class="profile-avatar">D</div><div><h2>Демо-игрок</h2><p>ID: DEMO-0001 <span class="demo-chip inline">DEMO</span></p></div><span class="profile-level">LVL 1</span></div>
-        <div class="stats-grid"><div class="stat-card"><span>Демо-баланс</span><b id="profileBalance">1 000 ★</b></div><div class="stat-card"><span>Режим</span><b>Игры</b></div><div class="stat-card"><span>Статус</span><b>DEMO</b></div><div class="stat-card"><span>Уровень</span><b>Новичок</b></div></div>
-        <div class="demo-warning"><b>Это демонстрационный аккаунт</b><p>Баланс и предметы хранятся только в браузере. Пополнение, вывод и Telegram-авторизация не подключены.</p><button class="secondary-btn" id="resetDemo">Сбросить демо-прогресс</button></div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Навигация">
-      <button class="nav-item active" data-page="home"><span>⌂</span><small>Главная</small></button>
-      <button class="nav-item" data-page="games"><span>◈</span><small>Игры</small></button>
-      <button class="nav-item" data-page="profile"><span>◉</span><small>Профиль</small></button>
-    </nav>
-  </div>
-
-  <div class="modal" id="modal"><div class="modal-box"><button class="modal-close" id="modalClose">×</button><div id="modalContent"></div></div></div>
-  <div class="toast" id="toast"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+      <div class="section-heading"><div><div class="eyebrow">PICK YOUR MODE</div><h2>Попробуй сейчас</h2></div><button class="text-link" data-page="games">Все игры <span>→</span></button></div>
+      <div class="game-grid featured-grid" id="featuredGames"></div>
+      <section class="promo-banner"><div><div class="eyebrow">DAILY BOOST</div><h3>Плюс к настроению.<br><span>Плюс 100 звёзд.</span></h3><p>Забирай ежедневный демо-бонус один раз.</p><button class="secondary-btn" id="dailyBonus">Получить +100 <span>↗</span></button></div><div class="bonus-art"><div class="bonus-orbit"></div><div class="bonus-gem"></div><b>+100</b></div></section>
+    </section>
+    <section class="page" id="page-games">
+      <div class="page-intro"><div class="eyebrow">THE ARCADE</div><h1>Выбирай режим<span class="accent-dot">.</span></h1><p>Короткие раунды, понятные правила и честная демо-механика прямо в браузере.</p></div>
+      <div class="filter-row" id="gameFilters"><button class="filter active" data-filter="all">Все режимы</button><button class="filter" data-filter="skill">На реакцию</button><button class="filter" data-filter="luck">На удачу</button><button class="filter" data-filter="classic">Классика</button></div>
+      <div class="game-grid large-games" id="allGames"></div>
+    </section>
+    <section class="page" id="page-profile">
+      <div class="page-intro"><div class="eyebrow">PLAYER CARD</div><h1>Твой профиль<span class="accent-dot">.</span></h1></div>
+      <div class="profile-card"><div class="profile-avatar">D</div><div><h2>Демо-игрок</h2><p>ARENA MEMBER · DEMO-0001</p></div><span class="profile-level">LVL 01</span></div>
+      <div class="stats-grid"><div class="stat-card"><span>Баланс</span><b id="profileBalance">1 000 ★</b></div><div class="stat-card"><span>Сыграно раундов</span><b id="roundCount">0</b></div><div class="stat-card"><span>Режим</span><b>DEMO</b></div><div class="stat-card"><span>Доступ</span><b>Открыт</b></div></div>
+      <div class="demo-warning"><b>Демо-режим</b><p>Все звёзды виртуальные и сохраняются только в этом браузере. Пополнение, вывод, призы и Telegram-авторизация не подключены.</p><button class="secondary-btn" id="resetDemo">Сбросить прогресс</button></div>
+    </section>
+  </main>
+  <nav class="bottom-nav" aria-label="Навигация"><button class="nav-item active" data-page="home"><span class="nav-icon nav-home"></span><small>Главная</small></button><button class="nav-item" data-page="games"><span class="nav-icon nav-games"></span><small>Игры</small></button><button class="nav-item" data-page="profile"><span class="nav-icon nav-profile"></span><small>Профиль</small></button></nav>
+</div>
+<div class="modal" id="modal" aria-hidden="true"><div class="modal-box"><button class="modal-close" id="modalClose" aria-label="Закрыть">×</button><div id="modalContent"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
