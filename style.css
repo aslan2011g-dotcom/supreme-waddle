@@ -59,3 +59,15 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 .game-art svg{display:none!important}.hero-crystal{background-image:url('https://e7.pngegg.com/pngimages/387/398/png-clipart-casino-gambling-playing-card-icon-gambling-elements-collection-game-photography.png');background-repeat:no-repeat;background-size:300% 300%;background-position:50% 50%;filter:drop-shadow(0 20px 30px #0008);}
 .hero-crystal svg{display:none!important}
 .playing-card small{font-family:inherit;font-size:13px;font-weight:900;letter-spacing:1px}
+
+/* Real raster illustrations from external image sources; no CSS-drawn characters. */
+.rocket-ship{object-fit:contain;filter:drop-shadow(0 0 12px #72eaff99);}
+.rocket-ship:before,.rocket-ship:after{content:none!important;display:none!important}
+.cow-character{position:absolute;left:8%;bottom:22px;width:86px;height:104px;object-fit:contain;object-position:center bottom;transition:left .35s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 7px 8px #0006);}
+.cow-character:before,.cow-character:after{content:none!important;display:none!important}
+.coin{border:0!important;background-color:transparent!important;background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Heads_Coin.png')!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;box-shadow:none!important;color:transparent!important;font-size:0!important;}
+.coin.is-heads{background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Heads_Coin.png')!important}.coin.is-tails{background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Tails_Coin.png')!important}
+.coin.flip{animation:coinFlip 1s ease-in-out}.coin-wrap{display:grid;place-items:center}
+.wheel-values{z-index:3!important}.wheel-values span{display:block;z-index:3;width:42px;height:18px;margin-left:-21px;margin-top:-9px;padding:2px 3px;border-radius:6px;background:#10172bc9;color:#fff!important;font-size:11px!important;line-height:14px;text-align:center;text-shadow:0 1px 3px #000!important;}
+.wheel:after{z-index:4!important}
+.slot-reel{font-size:20px!important;font-weight:900;letter-spacing:-.4px}
