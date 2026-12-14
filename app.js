@@ -62,7 +62,85 @@ function startGame(id){
  if(id==='mines')return mines();if(id==='rocket')return rocket();if(id==='cow')return cow();if(id==='plinko')return plinko();if(id==='wheel')return wheel();if(id==='coin')return coin();if(id==='dice')return dice();if(id==='slots')return slots();if(id==='blackjack')return blackjack();
 }
 function mines(){openModal(header('01','Мины','Открывай безопасные клетки. Чем дальше заходишь — тем выше потенциальный множитель.')+betMarkup()+'<div class="mine-progress"><span id="mineProgress">0 безопасных клеток</span><b id="mineMult">x1.00</b></div><div class="modal-grid" id="mineGrid"></div><div class="modal-result" id="gameStatus">Начни раунд</div><button class="primary-btn wide" id="cashout" disabled>Забрать выигрыш</button>');$('startGame').onclick=()=>{const bet=takeBet();if(!bet)return;activeRound={type:'mines',bet,safe:0,ended:false};const mines=new Set();while(mines.size<3)mines.add(Math.floor(Math.random()*25));const grid=$('mineGrid');grid.innerHTML='';$('startGame').disabled=true;$('gameStatus').textContent='Раунд начался';$('mineMult').textContent='x1.00';$('mineProgress').textContent='0 безопасных клеток';$('cashout').disabled=true;for(let i=0;i<25;i++){const b=document.createElement('button');b.className='modal-cell';b.textContent='?';b.onclick=()=>{if(!activeRound||activeRound.ended||b.disabled)return;b.disabled=true;if(mines.has(i)){activeRound.ended=true;b.classList.add('mine');b.textContent='×';[...grid.children].forEach((el,j)=>{if(mines.has(j)){el.classList.add('mine');el.textContent='×'}el.disabled=true});$('gameStatus').textContent='Мина! Ставка потеряна';$('cashout').disabled=true;$('startGame').disabled=false;settle(0,'Не повезло — попробуй другой раунд')}else{activeRound.safe++;const mult=1+activeRound.safe*.22;b.classList.add('safe');b.textContent='+';$('mineProgress').textContent=activeRound.safe+' безопасных клеток';$('mineMult').textContent='x'+mult.toFixed(2);$('gameStatus').textContent='Потенциально '+money(bet*mult)+' зв.';$('cashout').disabled=false}};grid.appendChild(b)};$('cashout').onclick=()=>{if(!activeRound||!activeRound.safe)return;const win=bet*(1+activeRound.safe*.22);activeRound.ended=true;[...grid.children].forEach(x=>x.disabled=true);$('cashout').disabled=true;$('startGame').disabled=false;$('gameStatus').textContent='Забрано '+money(win)+' зв.';settle(win)}}}
-function rocket(){openModal(header('02','Ракетка','Множитель растёт каждую секунду. Забери звёзды до случайного краша.')+betMarkup()+'<div class="rocket-stage" id="rocketStage"><div class="rocket-stars"></div><div class="rocket-moon"></div><div class="rocket-trail" aria-hidden="true"></div><div class="rocket-ship" id="rocketShip" role="img" aria-label="Ракета"></div></div><div class="rocket-readout"><div class="modal-result" id="rocketValue">1.00x</div><span id="rocketState">ОЖИДАНИЕ</span></div><button class="primary-btn wide" id="rocketCash" disabled>Забрать выигрыш</button>');$('startGame').onclick=()=>{const bet=takeBet();if(!bet)return;const crash=1.15+Math.random()*4.2,start=performance.now();activeRound={type:'rocket',bet,done:false};$('startGame').disabled=true;$('rocketCash').disabled=false;$('rocketStage').className='rocket-stage launching';$('rocketValue').textContent='1.00x';$('rocketState').textContent='В ПОЛЁТЕ';const tick=()=>{if(!activeRound||activeRound.done)return;const t=(performance.now()-start)/1000,m=1+t*.48+t*t*.055;$('rocketValue').textContent=m.toFixed(2)+'x';$('rocketShip').style.setProperty('--flight-x',Math.min(230,t*30)+'px');$('rocketShip').style.setProperty('--flight-y',Math.min(110,t*17)+'px');$('rocketStage').style.setProperty('--flight-progress',Math.min(1,t/5));$('rocketStage').style.setProperty('--flight-x',Math.min(230,t*30)+'px');$('rocketStage').style.setProperty('--flight-y',Math.min(110,t*17)+'px');if(m>=crash){activeRound.done=true;activeRound=null;raf=null;$('rocketStage').classList.remove('launching');$('rocketStage').classList.add('crashed');$('rocketValue').textContent='КРАШ';$('rocketValue').classList.add('crash-text');$('rocketState').textContent='РАУНД ЗАВЕРШЁН';$('rocketCash').disabled=true;$('startGame').disabled=false;settle(0,'Ракета не успела — ставка потеряна');return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);$('rocketCash').onclick=()=>{if(!activeRound||activeRound.done)return;const win=bet*Number($('rocketValue').textContent.replace('x',''));activeRound.done=true;activeRound=null;if(raf){cancelAnimationFrame(raf);raf=null}$('rocketStage').classList.remove('launching');$('rocketStage').classList.add('cashed');$('rocketState').textContent='ВЫИГРЫШ ЗАБРАН';$('rocketCash').disabled=true;$('startGame').disabled=false;settle(win)}}}
+function rocket(){
+ const curve=t=>Math.exp(.105*t);
+ openModal(header('02','Ракетка','Запусти полёт, следи за ростом множителя и фиксируй выплату до краша.')+
+ betMarkup()+
+ '<div class="rocket-hud"><div><span>ТЕКУЩИЙ МНОЖИТЕЛЬ</span><b id="rocketValue">1.00x</b></div><div class="rocket-payout"><span>ВОЗМОЖНАЯ ВЫПЛАТА</span><b id="rocketPayout">—</b></div></div>'+
+ '<div class="rocket-stage" id="rocketStage"><div class="rocket-nebula"></div><div class="rocket-stars"></div><div class="rocket-moon"></div><div class="rocket-chart"><div class="rocket-chart-grid"></div><div class="rocket-chart-line" id="rocketChartLine"></div></div><div class="rocket-trail" aria-hidden="true"></div><div class="rocket-ship" id="rocketShip" role="img" aria-label="Ракета"></div><div class="rocket-stage-label" id="rocketStageLabel">ГОТОВ К СТАРТУ</div></div>'+
+ '<div class="rocket-readout"><span id="rocketState">ОЖИДАНИЕ</span><span id="rocketElapsed">00:00.0</span></div>'+
+ '<button class="primary-btn wide rocket-cash" id="rocketCash" disabled>Забрать выигрыш · —</button>'+
+ '<div class="rocket-hint" id="rocketHint">Коэффициент растёт непрерывно. Нажми «Забрать», чтобы зафиксировать текущую выплату.</div>');
+ const start=$('startGame'),cash=$('rocketCash'),stage=$('rocketStage');
+ start.onclick=()=>{
+  const bet=takeBet();if(!bet)return;
+  if(raf){cancelAnimationFrame(raf);raf=null}
+  const crash=Number((1.05+Math.pow(Math.random(),1.7)*7.5).toFixed(2));
+  const started=performance.now();
+  activeRound={type:'rocket',bet,done:false,multiplier:1,crash};
+  start.disabled=true;cash.disabled=false;
+  stage.className='rocket-stage launching';
+  $('rocketValue').textContent='1.00x';
+  $('rocketPayout').textContent=money(bet)+' зв.';
+  $('rocketState').textContent='РАКЕТА В ПОЛЁТЕ';
+  $('rocketStageLabel').textContent='НАБИРАЕМ ВЫСОТУ';
+  $('rocketElapsed').textContent='00:00.0';
+  $('rocketHint').textContent='Не тяни до последнего: краш может произойти в любой момент.';
+  $('rocketChartLine').style.clipPath='polygon(0 100%,0 100%,100% 100%)';
+  $('rocketShip').style.setProperty('--flight-x','0px');
+  $('rocketShip').style.setProperty('--flight-y','0px');
+  const tick=now=>{
+   if(!activeRound||activeRound.type!=='rocket'||activeRound.done)return;
+   const t=Math.max(0,(now-started)/1000),m=curve(t);
+   if(m>=crash){
+    activeRound.multiplier=crash;activeRound.done=true;
+    if(raf){cancelAnimationFrame(raf);raf=null}
+    stage.classList.remove('launching');stage.classList.add('crashed');
+    $('rocketValue').textContent='КРАШ · '+crash.toFixed(2)+'x';
+    $('rocketPayout').textContent='0 зв.';
+    $('rocketState').textContent='ПОЛЁТ ЗАВЕРШЁН';
+    $('rocketStageLabel').textContent='СИГНАЛ ПОТЕРЯН';
+    $('rocketElapsed').textContent=(t).toFixed(1)+' сек.';
+    $('rocketShip').style.setProperty('--flight-x',Math.min(245,t*22)+'px');
+    $('rocketShip').style.setProperty('--flight-y',Math.min(118,t*10)+'px');
+    cash.disabled=true;start.disabled=false;
+    $('rocketHint').textContent='В этом раунде ставка потеряна. Можно сразу запустить новый полёт.';
+    settle(0,'Краш на '+crash.toFixed(2)+'x — ставка потеряна');
+    return;
+   }
+   activeRound.multiplier=m;
+   $('rocketValue').textContent=m.toFixed(2)+'x';
+   $('rocketPayout').textContent=money(bet*m)+' зв.';
+   cash.textContent='Забрать · '+money(bet*m)+' зв.';
+   $('rocketElapsed').textContent=t.toFixed(1)+' сек.';
+   $('rocketStageLabel').textContent=m<1.5?'НАБИРАЕМ ВЫСОТУ':m<2.5?'ВЫШЕ ОБЛАКОВ':'КОСМИЧЕСКАЯ ВЫСОТА';
+   const progress=Math.min(.94,t/Math.max(1,Math.log(crash)/.105));
+   $('rocketShip').style.setProperty('--flight-x',Math.min(245,progress*245)+'px');
+   $('rocketShip').style.setProperty('--flight-y',Math.min(118,progress*118)+'px');
+   stage.style.setProperty('--flight-progress',progress);
+   const points=Array.from({length:9},(_,i)=>{
+    const x=i/8,sec=t*x, y=100-Math.min(88,(curve(sec)-1)*30);
+    return (x*100).toFixed(1)+'% '+y.toFixed(1)+'%';
+   });
+   $('rocketChartLine').style.clipPath='polygon(0 100%,'+points.join(',')+',100% 100%)';
+   raf=requestAnimationFrame(tick);
+  };
+  cash.onclick=()=>{
+   if(!activeRound||activeRound.type!=='rocket'||activeRound.done)return;
+   const current=activeRound.multiplier;
+   const payout=Math.floor(bet*current);
+   activeRound.done=true;
+   if(raf){cancelAnimationFrame(raf);raf=null}
+   stage.classList.remove('launching');stage.classList.add('cashed');
+   $('rocketState').textContent='ВЫПЛАТА ЗАФИКСИРОВАНА';
+   $('rocketStageLabel').textContent='УСПЕШНАЯ ПОСАДКА';
+   $('rocketHint').textContent='Ты остановил полёт на '+current.toFixed(2)+'x.';
+   cash.disabled=true;start.disabled=false;
+   settle(payout,'Зафиксировано '+current.toFixed(2)+'x');
+  };
+  raf=requestAnimationFrame(tick);
+ };
+}
 function cow(){
  const multipliers=[1.25,1.6,2.1,2.8,3.8,5.2,7,9.5];
  openModal(header('03','Коровка','Прыгай по плиткам. Каждый шаг повышает коэффициент. Одна из плиток может проломиться — тогда Коровка упадёт.')+betMarkup()+
