@@ -56,7 +56,7 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 
 /* Raster game artwork loaded from a third-party PNG sprite sheet. */
 .game-art{display:block;width:100%;height:118px;background-image:var(--game-art);background-repeat:no-repeat;background-size:contain;background-position:center;background-color:transparent;filter:drop-shadow(0 14px 12px #0007);border-radius:12px;}
-.game-art svg{display:none!important}.hero-crystal{background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Diamond_Icon_Transparent.png');background-repeat:no-repeat;background-size:contain;background-position:center;filter:drop-shadow(0 20px 30px #0008);}
+.game-art svg{display:none!important}.hero-crystal{background-image:url('/assets/dodep-game-art.webp');background-repeat:no-repeat;background-size:contain;background-position:center;filter:drop-shadow(0 20px 30px #0008);}
 .hero-crystal svg{display:none!important}
 .playing-card small{font-family:inherit;font-size:13px;font-weight:900;letter-spacing:1px}
 
@@ -65,8 +65,8 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 .rocket-ship:before,.rocket-ship:after{content:none!important;display:none!important}
 .cow-character{position:absolute;left:8%;bottom:22px;width:86px;height:104px;object-fit:contain;object-position:center bottom;transition:left .35s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 7px 8px #0006);}
 .cow-character:before,.cow-character:after{content:none!important;display:none!important}
-.coin{border:0!important;background-color:transparent!important;background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Heads_Coin.png')!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;box-shadow:none!important;color:transparent!important;font-size:0!important;}
-.coin.is-heads{background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Heads_Coin.png')!important}.coin.is-tails{background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Tails_Coin.png')!important}
+.coin{border:0!important;background-color:transparent!important;background-image:url('/assets/dodep-game-art.webp')!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;box-shadow:none!important;color:transparent!important;font-size:0!important;}
+.coin.is-heads{background-image:url('/assets/dodep-game-art.webp')!important}.coin.is-tails{background-image:url('/assets/dodep-game-art.webp')!important}
 .coin.flip{animation:coinFlip 1s ease-in-out}.coin-wrap{display:grid;place-items:center}
 .wheel-values{z-index:3!important}.wheel-values span{display:block;z-index:3;width:42px;height:18px;margin-left:-21px;margin-top:-9px;padding:2px 3px;border-radius:6px;background:#10172bc9;color:#fff!important;font-size:11px!important;line-height:14px;text-align:center;text-shadow:0 1px 3px #000!important;}
 .wheel:after{z-index:4!important}
@@ -78,7 +78,7 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 .rocket-ship{width:82px;height:110px;object-fit:contain;object-position:center;background:transparent!important;mix-blend-mode:normal;}
 .cow-character{background:transparent!important;mix-blend-mode:normal;}
 .coin{background-color:transparent!important;mix-blend-mode:normal;}
-.hero-crystal{background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Diamond_Icon_Transparent.png')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;}
+.hero-crystal{background-image:url('/assets/dodep-game-art.webp')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;}
 .rocket-stage{overflow:hidden;}
 
 /* Dice: external raster die, animated tumble, clear settled result. */
@@ -205,3 +205,53 @@ button:disabled{opacity:.55}
  .bottom-nav{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 24px)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Original generated DoDEP artwork sprite: nine separate raster scenes. */
+.game-art{background-image:var(--game-art)!important;background-size:300% 300%!important;background-position:var(--art-position,50% 50%)!important;background-repeat:no-repeat!important;filter:none!important;box-shadow:none!important}
+.game-card[data-game] .game-art{border-radius:11px;overflow:hidden}
+.hero-photo{display:block;position:absolute;inset:0;background-image:url('/assets/dodep-game-art.webp');background-size:300% 300%;background-position:50% 50%;background-repeat:no-repeat;opacity:.76;filter:saturate(.82) contrast(1.05)}
+.balance-gem{clip-path:none!important;background-image:url('/assets/dodep-game-art.webp')!important;background-size:300% 300%!important;background-position:0 0!important;background-repeat:no-repeat!important;border-radius:3px}
+.bonus-gem{background-image:url('/assets/dodep-game-art.webp')!important;background-size:300% 300%!important;background-position:0 0!important;background-repeat:no-repeat!important;clip-path:none!important}
+.rocket-ship{display:block;width:82px;height:110px;background-image:url('/assets/dodep-game-art.webp')!important;background-size:300% 300%!important;background-position:50% 0!important;background-repeat:no-repeat!important}
+.cow-character{display:block;position:absolute;left:8%;bottom:22px;width:94px;height:112px;background-image:url('/assets/dodep-game-art.webp')!important;background-size:300% 300%!important;background-position:100% 0!important;background-repeat:no-repeat!important;filter:drop-shadow(0 8px 9px #0007);transition:left .38s cubic-bezier(.2,.8,.2,1);z-index:3}
+.dice-image{background-image:url('/assets/dodep-game-art.webp')!important;background-size:300% 300%!important;background-position:0 100%!important;background-repeat:no-repeat!important}
+.coin{background-image:url('/assets/dodep-game-art.webp')!important;background-size:300% 300%!important;background-position:100% 50%!important;background-repeat:no-repeat!important}
+.coin.is-tails{transform:rotateY(180deg)}.coin.is-heads{transform:rotateY(0deg)}
+.hero-ring,.ring-one,.ring-two,.hero-crystal,.hero-orbit,.spark{display:none!important}
+@media(max-width:600px){
+ html,body{width:100%;min-width:320px}body{min-height:100dvh}
+ .app-shell{width:100%;max-width:100%;padding:0 12px calc(96px + env(safe-area-inset-bottom))}
+ .topbar{position:sticky;top:0;z-index:30;height:62px;margin:0 -12px 14px;padding:0 12px;background:#0b100ff2;border-bottom:1px solid #d5b16b26;backdrop-filter:blur(16px)}
+ .brand{gap:8px;font-size:19px}.brand-mark{width:33px;height:33px;border-radius:9px;font-size:18px}
+ .top-actions{gap:7px}.demo-chip{display:none}.balance{height:36px;padding:0 6px 0 9px;gap:7px;font-size:12px}.balance-plus{width:23px;height:23px;border-radius:7px}.avatar{width:34px;height:34px;border-radius:9px}
+ .hero{min-height:275px;padding:25px 19px 49px;margin:0 -1px 24px;border-radius:16px}.hero-copy{max-width:100%;width:100%}
+ .eyebrow{font-size:8px;letter-spacing:1.35px}.hero h1{max-width:290px;margin:13px 0 10px;font-size:29px;line-height:1.08;letter-spacing:-1.3px}
+ .hero p{max-width:270px;margin:0 0 16px;font-size:11px;line-height:1.55}.hero .primary-btn{min-height:43px;padding:12px 17px;font-size:11px}
+ .hero-art{right:0;top:0;width:100%;height:100%;opacity:.33;pointer-events:none}.hero-photo{background-size:300% 300%;background-position:50% 50%;opacity:.72}
+ .hero-photo-shade{background:linear-gradient(90deg,#101713f5 0%,#101713b8 50%,#10171338 100%),linear-gradient(0deg,#101713c9,transparent 65%)}
+ .hero-float{right:13px;bottom:19px;padding:6px 8px;font-size:6px;letter-spacing:1px}.hero-meta{gap:10px;margin-top:16px;font-size:7px}.hero-meta b{font-size:11px}
+ .hero-bottom{left:19px;right:19px;bottom:12px;gap:8px;font-size:6px}.hero-line{width:32px}
+ .section-heading{align-items:center;margin:0 1px 12px}.section-heading h2{font-size:19px}.section-heading .eyebrow{font-size:7px}.text-link{font-size:10px}
+ .game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:24px}
+ .game-card,.large-games .game-card{min-height:190px;padding:9px;border-radius:12px}.game-card .game-label{font-size:6px;letter-spacing:.8px}
+ .game-art{height:94px;margin:7px 0 5px;border-radius:9px}.game-card .game-name{font-size:13px;letter-spacing:-.25px}
+ .game-card .game-sub{min-height:25px;margin-top:3px;font-size:8px;line-height:1.4}.game-card .game-tag{right:8px;bottom:9px;padding:4px 5px;font-size:6px}
+ .promo-banner{min-height:154px;padding:18px 17px;margin:0 0 25px;border-radius:14px}.promo-banner h3{font-size:18px}
+ .promo-banner p{max-width:190px;font-size:9px}.promo-banner .secondary-btn{min-height:38px;padding:10px 13px;font-size:10px}.bonus-art{transform:scale(.78);transform-origin:right center}
+ .page-intro{padding:10px 2px 6px}.page-intro h1{margin:9px 0 7px;font-size:31px;letter-spacing:-1.2px}.page-intro p{font-size:11px;line-height:1.6}
+ .filter-row{gap:6px;margin:12px 0 16px;padding-bottom:5px}.filter{padding:8px 11px;font-size:9px}
+ .bottom-nav{position:fixed;z-index:40;left:50%;bottom:max(7px,env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 22px);max-width:440px;min-height:59px;padding:5px 7px;border-radius:15px;display:grid;grid-template-columns:repeat(3,1fr);background:#0b110ff5;backdrop-filter:blur(18px);box-shadow:0 12px 38px #000c}
+ .nav-item{min-height:47px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:5px}.nav-item small{font-size:10px}
+ .modal{align-items:flex-end;justify-content:center;padding:0}.modal-box{width:100%;max-width:560px;max-height:calc(94dvh - env(safe-area-inset-top));overflow:auto;padding:23px 16px calc(18px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border-bottom:0}
+ .modal-title{font-size:23px}.modal-desc{font-size:11px;line-height:1.55}.modal-close{position:sticky;top:0;float:right;z-index:4}
+ .bet-panel{padding:10px;margin:10px 0 14px}.bet-panel .modal-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .game-input{width:100%;min-width:0;height:44px}.bet-panel .primary-btn{min-height:44px;padding:10px 12px;font-size:10px;white-space:nowrap}
+ .bet-presets{gap:6px}.bet-presets button{min-height:34px;min-width:44px}.bet-presets span{font-size:7px}
+ .game-actions{gap:8px}.game-actions button{min-height:44px;flex:1}.primary-btn.wide{min-height:46px}
+ .mine-progress{font-size:11px}.modal-grid{gap:7px}.modal-grid .modal-cell{min-height:47px}
+ .rocket-stage{min-height:210px}.cow-field{min-height:190px}.cow-character{width:78px;height:98px;bottom:22px}
+ .plinko-board{min-height:285px}.dice-stage{width:160px;height:145px}.dice-image{width:128px;height:128px}
+ .wheel-wrap{max-width:290px;margin:12px auto}.wheel{width:min(76vw,270px);height:min(76vw,270px)}.coin{width:126px;height:126px}
+ .blackjack-table{padding:12px}.profile-card{padding:15px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat-card{padding:13px}.demo-warning{padding:15px}
+}
+@media(max-width:380px){.app-shell{padding-left:10px;padding-right:10px}.topbar{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}.game-grid{gap:7px}.game-card,.large-games .game-card{min-height:178px;padding:8px}.game-art{height:84px}.game-card .game-sub{font-size:7px}.bet-panel .primary-btn{font-size:9px;padding:9px}}
