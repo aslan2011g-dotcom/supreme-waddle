@@ -40,3 +40,16 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 .modal-result{min-height:28px;text-shadow:0 0 22px #a88aff44}
 @media(max-width:600px){.game-card{min-height:216px}.large-games .game-card{min-height:232px}.plinko-board{min-height:295px;gap:6px}.plinko-row{gap:clamp(7px,2vw,13px)}.wheel-values span{transform:rotate(calc(var(--i)*45deg + 22.5deg)) translateY(-72px) rotate(calc(var(--i)*-45deg - 22.5deg))}}
 @media(prefers-reduced-motion:reduce){.plinko-ball.dropping,.playing-card,.rocket-stage.crashed{animation:none!important}}
+
+.bet-panel{margin:12px 0 17px;padding:12px;border:1px solid #ffffff13;border-radius:14px;background:#ffffff06}
+.bet-panel>label{display:block;margin:0 0 8px;color:#aab5c8;font-size:8px;font-weight:900;letter-spacing:1.35px}
+.bet-panel .modal-controls{margin:0}
+.bet-presets{display:flex;align-items:center;gap:7px;margin-top:9px}
+.bet-presets button{min-width:43px;padding:7px 10px;border:1px solid #ffffff19;border-radius:8px;background:#ffffff09;color:#d9d4f4;font-size:10px;font-weight:900;transition:background .18s,border-color .18s}
+.bet-presets button:hover{border-color:#ad8aff88;background:#a98bff22}
+.bet-presets span{margin-left:auto;color:#8290a8;font-size:8px}
+.playing-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+.playing-card b{font-size:19px}
+.playing-card small{margin-top:3px;font-size:17px}
+.playing-card.red small{color:#d74769}
+@media(max-width:420px){.bet-presets{gap:5px}.bet-presets button{min-width:38px;padding:7px 8px}.bet-presets span{font-size:7px}}
