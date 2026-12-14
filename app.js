@@ -1,14 +1,14 @@
 * DoDEP Collectibles DEMO. 25 demo-подарков. Обычные — без фона; NFT-экземпляры — с фоном. Апгрейд в демо помечает предмет как NFT, это не реальный статус Telegram/блокчейна. */
 'use strict';
 const STORE_KEY='dodep_collectibles_v4';
-const names=['Розовое сердце', 'Мишка', 'Золотой подарок', 'Кристальное яблоко', 'Лунный серп', 'Алая роза', 'Праздничный торт', 'Букет мечты', 'Бабочка', 'Золотая рыбка', 'Космическая ракета', 'Игристое настроение', 'Сапфировое кольцо', 'Жемчужина моря', 'Феникс', 'Голубой алмаз', 'Виниловая легенда', 'Книга заклинаний', 'Звезда желаний', 'Волшебный замок', 'Кубок чемпиона', 'Кактус', 'Облачко', 'Радужная планета', 'Счастливый кот'];
-const emojis=['💗', '🧸', '🎁', '🍏', '🌙', '🌹', '🎂', '💐', '🦋', '🐠', '🚀', '🥂', '💍', '🦪', '🔥', '💎', '🎵', '📕', '⭐', '🏰', '🏆', '🌵', '☁️', '🪐', '🐱'];
+const names=['Сердце','Мишка','Роза','Торт','Букет','Подарок','Печенье-сердечко','Праздничный фонтан','Желейный зайчик','Домашний торт','Пряное вино','Шапка Санты','Цветок сакуры','Календарь','Снежный шар','Кролик','Карамелька','Клубничка','Звёздочка','Кубок','Ракета','Кольцо','Алмаз','Золотая рыбка','Котёнок'];
+const emojis=['❤️','🧸','🌹','🎂','💐','🎁','🍪','🎇','🐰','🍰','🍷','🎅','🌸','📅','❄️','🐇','🍬','🍓','⭐','🏆','🚀','💍','💎','🐠','🐱'];
 const palettes=[['#ff7eb6','#7137a8'],['#ffb86b','#a63f61'],['#70d6ff','#3e4cb4'],['#8df0c0','#287c78'],['#ffe28a','#a65a25'],['#a9a7ff','#513c94'],['#ffb6df','#a23f86'],['#c8f6ff','#397a9b']];
 const rarities=['Обычный','Необычный','Редкий','Эпический','Легендарный'];
 const rarityClass=['common','uncommon','rare','epic','legendary'];
 const patterns=['Звёзды','Ромбы','Волны','Руны','Лепестки','Геометрия','Искры','Орбиты'];
 const modifiers=['Оригинал','Золотой','Призрачный','Ледяной','Неоновый','Радужный','Голографический'];
-const prices=[15, 15, 25, 25, 50, 50, 50, 75, 75, 90, 100, 100, 120, 140, 160, 180, 200, 220, 250, 280, 300, 320, 350, 380, 420];
+const prices=[15,18,22,28,35,40,45,55,65,75,85,95,110,125,140,155,175,195,220,250,280,315,350,385,420];
 const gifts=names.map((name,i)=>({id:'gift-'+(i+1),name,price:prices[i],rarity:i<5?0:i<10?1:i<16?2:i<22?3:4,emoji:emojis[i],image:makeGiftImage(i)}));
 
 /* Обычные подарки получают прозрачную иллюстрацию. Фон добавляется только экземплярам, помеченным isNft=true. */
@@ -19,10 +19,10 @@ function makeGiftImage(i){
 }
 
 const caseDefs=[
-  {id:'mini',name:'Мини-кейс',emoji:'🎁',price:35,desc:'Небольшой сюрприз',min:0,max:8},
-  {id:'sweet',name:'Сладкий',emoji:'🍬',price:75,desc:'Яркие и милые подарки',min:5,max:15},
-  {id:'royal',name:'Королевский',emoji:'👑',price:180,desc:'Редкие коллекционные вещи',min:12,max:24},
-  {id:'legend',name:'Легендарный',emoji:'🌠',price:350,desc:'Шанс на топовую редкость',min:18,max:24}
+  {id:'mini',name:'Стартовый',emoji:'🎁',price:35,desc:'Базовые подарки Telegram',min:0,max:11},
+  {id:'sweet',name:'Праздничный',emoji:'🌸',price:75,desc:'Милые подарки и сюрпризы',min:4,max:17},
+  {id:'royal',name:'Премиум',emoji:'💎',price:180,desc:'Редкие подарки из коллекции',min:9,max:23},
+  {id:'legend',name:'Золотой',emoji:'⭐',price:350,desc:'Высокая доля ценных подарков',min:14,max:24}
 ];
 
 const backdrops=[
@@ -37,7 +37,7 @@ const backdrops=[
 ];
 const backdropOf=n=>backdrops[n%backdrops.length];
 
-let state=load(),sourceIndex=null,targetId=null,rocketTimer=null,toastTimer=null;
+let state=load(),sourceIndex=null,targetId=null,rocketTimer=null,toastTimer=null,caseTimer=null,caseOpening=false;
 
 function load(){
   try{
@@ -52,9 +52,9 @@ function save(){
 }
 function fmt(n){return Math.floor(n).toLocaleString('ru-RU')}
 function getGift(id){return gifts.find(g=>g.id===id)||gifts[0]}
-function instance(id,isNft=false){
+function instance(id){
   const serial=++state.serial;
-  return{uid:'d'+serial,id,serial,isNft,mod:modifiers[Math.floor(Math.random()*modifiers.length)],back:Math.floor(Math.random()*8),pattern:patterns[Math.floor(Math.random()*8)]};
+  return{uid:'d'+serial,id,serial,isNft:false,mod:'Оригинал',back:0,pattern:'Обычный подарок'};
 }
 function valueOf(inst){
   const g=getGift(inst.id),m=inst.mod==='Золотой'?1.5:inst.mod==='Голографический'?1.4:inst.mod==='Радужный'?1.3:inst.mod==='Оригинал'?1:1.2;
@@ -69,15 +69,11 @@ function toast(s){
   toastTimer=setTimeout(()=>el.classList.remove('show'),2300);
 }
 function art(g,inst,small=false){
-  const nft=Boolean(inst?.isNft),back=backdropOf(inst?.back||0);
-  const bg=nft?`linear-gradient(145deg,${back[1]},${back[2]})`:'transparent';
-  const border=nft?'1px solid rgba(255,255,255,.28)':'0';
-  const shadow=nft?`0 10px 30px ${back[1]}66, inset 0 1px 0 #ffffff55`:'none';
-  return `<div class="collectible-art ${small?'small':''} rarity-${rarityClass[g.rarity]} ${nft?'telegram-nft':'ordinary-gift'}" style="background:${bg};border:${border};box-shadow:${shadow};--back1:${back[1]};--back2:${back[2]}">${nft?`<span class="pattern-overlay pattern-${(inst?.back||0)%8}"></span>`:''}<img src="${g.image}" alt="${g.name}" loading="lazy" decoding="async">${nft?'<span class="art-shine"></span>':''}${nft?'<span class="nft-label">NFT</span>':''}</div>`;
+  return `<div class="collectible-art ${small?'small':''} rarity-${rarityClass[g.rarity]} ordinary-gift"><img src="${g.image}" alt="${g.name}" loading="lazy" decoding="async"></div>`;
 }
 function giftCard(inst,mode='catalog',idx=0){
   const g=getGift(inst.id),v=valueOf(inst);
-  return `<article class="gift-card rarity-${rarityClass[g.rarity]} ${mode==='inventory'&&sourceIndex===idx?'chosen':''}" ${mode==='inventory'?`data-inventory="${idx}"`:''} ${mode==='target'?`data-target="${g.id}"`:''} ${mode==='catalog'?`data-preview="${g.id}"`:''}>${art(g,inst)}<div class="gift-info"><b>${g.name}</b><span>${inst.isNft?'Telegram NFT · ':''}${inst.mod} · ${inst.pattern}</span><small>${fmt(v)} ★</small></div><i class="rarity-dot"></i></article>`;
+  return `<article class="gift-card rarity-${rarityClass[g.rarity]} ${mode==='inventory'&&sourceIndex===idx?'chosen':''}" ${mode==='inventory'?`data-inventory="${idx}"`:''} ${mode==='target'?`data-target="${g.id}"`:''} ${mode==='catalog'?`data-preview="${g.id}"`:''}>${art(g,inst)}<div class="gift-info"><b>${g.name}</b><span>Обычный подарок · ${rarities[g.rarity]}</span><small>${fmt(v)} ★</small></div><i class="rarity-dot"></i></article>`;
 }
 function render(){
   const put=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t};
@@ -128,42 +124,55 @@ function closeModal(){
   const m=document.getElementById('modal');
   if(m)m.classList.remove('open');
   if(rocketTimer){cancelAnimationFrame(rocketTimer);rocketTimer=null}
+  if(caseTimer){clearTimeout(caseTimer);caseTimer=null;caseOpening=false}
+}
+function pickCaseGift(c){
+  const pool=gifts.slice(c.min,c.max+1);
+  const weights=pool.map(g=>g.rarity===0?48:g.rarity===1?27:g.rarity===2?15:g.rarity===3?7:3);
+  const total=weights.reduce((a,b)=>a+b,0);
+  let roll=Math.random()*total;
+  for(let i=0;i<pool.length;i++){roll-=weights[i];if(roll<0)return pool[i]}
+  return pool[pool.length-1];
 }
 function openCase(id){
   const c=caseDefs.find(x=>x.id===id);
-  if(!c)return;
+  if(!c||caseOpening)return;
+  if(!Number.isFinite(c.price)||c.price<=0)return toast('Ошибка настроек кейса');
   if(state.balance<c.price)return toast('Недостаточно демо-звёзд');
+  const winner=pickCaseGift(c);
+  if(!winner)return toast('В этом кейсе пока нет подарков');
+  caseOpening=true;
   state.balance-=c.price;
   state.opened++;
+  const won=instance(winner.id);
+  state.inventory.push(won);
   save();
-  const pool=gifts.slice(c.min,c.max+1),winner=pool[Math.floor(Math.random()*pool.length)],strip=Array.from({length:38},()=>pool[Math.floor(Math.random()*pool.length)]),winIndex=31;
+  const pool=gifts.slice(c.min,c.max+1);
+  const strip=Array.from({length:35},()=>pool[Math.floor(Math.random()*pool.length)]);
+  const winIndex=28;
   strip[winIndex]=winner;
   const tiles=strip.map(g=>`<div class="roulette-tile rarity-${rarityClass[g.rarity]}"><div class="roulette-tile-art"><img src="${g.image}" alt="${g.name}" draggable="false"></div><b>${g.name}</b><small>${fmt(g.price)} ★</small></div>`).join('');
   openModal(`<div class="eyebrow">CASE OPENING · DEMO</div><h2 class="modal-title">${c.name}</h2><p class="modal-desc" id="rouletteHint">Рулетка запускается…</p><div class="roulette-shell"><div class="roulette-pointer"><i></i><b></b></div><div class="roulette-window"><div class="roulette-track" id="rouletteTrack">${tiles}</div></div><div class="roulette-glass"></div></div><div class="roulette-status" id="rouletteStatus">УДАЧИ!</div><div id="rouletteResult" class="roulette-result" hidden></div><button class="primary-btn wide" id="rouletteClaim" disabled>Открываем…</button>`);
   const track=document.getElementById('rouletteTrack'),winEl=document.querySelector('.roulette-window'),tileWidth=116,gap=9,step=tileWidth+gap;
+  if(!track||!winEl){caseOpening=false;return toast('Не удалось показать открытие кейса');}
   track.style.width=(strip.length*step-gap)+'px';
   const offset=winIndex*step-winEl.clientWidth/2+tileWidth/2;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{track.classList.add('spinning');track.style.transform=`translate3d(${-offset}px,0,0)`}));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(track.isConnected){track.classList.add('spinning');track.style.transform=`translate3d(${-offset}px,0,0)`}}));
   let finished=false;
   const finish=()=>{
     if(finished)return;
-    finished=true;
-    const won=instance(winner.id);
-    state.inventory.push(won);
-    save();
-    document.getElementById('rouletteHint').textContent='Твой подарок определён!';
-    document.getElementById('rouletteStatus').textContent='✦ ВЫПАЛО ✦';
-    const result=document.getElementById('rouletteResult');
+    finished=true;caseOpening=false;caseTimer=null;
+    const hint=document.getElementById('rouletteHint'),status=document.getElementById('rouletteStatus'),result=document.getElementById('rouletteResult'),claim=document.getElementById('rouletteClaim');
+    if(!hint||!status||!result||!claim)return;
+    hint.textContent='Подарок уже добавлен в коллекцию.';
+    status.textContent='✦ ВЫПАЛО ✦';
     result.hidden=false;
-    result.innerHTML=`${art(winner,won)}<div class="modal-result">${winner.name}</div><div class="attribute-chips"><span>${rarities[winner.rarity]}</span><span>${backdropOf(won.back)[0]}</span><span>${won.pattern}</span><span>${won.mod}</span></div><div class="serial-number">#${won.serial}</div>`;
-    const claim=document.getElementById('rouletteClaim');
-    claim.disabled=false;
-    claim.textContent='Забрать в коллекцию';
-    claim.onclick=closeModal;
+    result.innerHTML=`${art(winner,won)}<div class="modal-result">${winner.name}</div><div class="attribute-chips"><span>${rarities[winner.rarity]}</span><span>${fmt(winner.price)} ★</span><span>Обычный подарок</span></div><div class="serial-number">#${won.serial}</div>`;
+    claim.disabled=false;claim.textContent='Забрать подарок';claim.onclick=closeModal;
     track.children[winIndex]?.classList.add('winner-tile');
   };
   track.addEventListener('transitionend',finish,{once:true});
-  setTimeout(finish,6800);
+  caseTimer=setTimeout(finish,5600);
 }
 function selectSource(i){sourceIndex=i;targetId=null;renderInventory()}
 function selectTarget(id){targetId=id;renderTargets();updateUpgrade()}
@@ -197,7 +206,7 @@ function runUpgrade(){
   if(state.balance<fee)return toast('Не хватает демо-звёзд на попытку');
   state.balance-=fee;
   const success=Math.random()*100<pct,source=getGift(it.id);
-  if(success)state.inventory[sourceIndex]=instance(targetId,true);
+  if(success)state.inventory[sourceIndex]=instance(targetId);
   else state.inventory.splice(sourceIndex,1);
   sourceIndex=null;targetId=null;save();
   openModal(`<div class="upgrade-animation ${success?'upgrade-success':'upgrade-fail'}"><div class="upgrade-orbit"><div class="upgrade-item">${art(source,it)}</div><span class="upgrade-bolt">⚡</span><div class="upgrade-item">${art(target,{back:target.price%8,isNft:success})}</div></div><div class="upgrade-scan"></div><div class="upgrade-burst">✦</div></div><h2 class="modal-title">${success?'Апгрейд успешен!':'Неудачная попытка'}</h2><p class="modal-desc">${success?'Подарок улучшен и добавлен в коллекцию.':'Исходный подарок сгорел. Попробуй ещё раз.'}</p><div class="modal-result">${success?target.name:'Шанс был '+pct+'%'}</div><button class="primary-btn wide" id="upgradeDone">Продолжить</button>`);
