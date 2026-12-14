@@ -21,10 +21,11 @@ function renderStats(){
  if($('profileBalance'))$('profileBalance').textContent=money(state.balance)+' зв.';
  if($('roundCount'))$('roundCount').textContent=state.rounds;
  const history=Array.isArray(state.history)?state.history:[];
+ const gameTitles={mines:'Мины',rocket:'Ракетка',cow:'Коровка',plinko:'Плинко',wheel:'Колесо',coin:'Монетка',dice:'Кости',slots:'Слоты',blackjack:'Блэкджек'};
  if($('winCount'))$('winCount').textContent=history.filter(x=>x.result==='win').length;
  if($('lossCount'))$('lossCount').textContent=history.filter(x=>x.result==='loss').length;
  if($('payoutTotal'))$('payoutTotal').textContent=money(history.reduce((n,x)=>n+(x.payout||0),0))+' зв.';
- if($('historyList'))$('historyList').innerHTML=history.length?history.slice(0,12).map(x=>'<div class="history-row"><span class="history-status '+x.result+'"></span><span class="history-copy"><b>'+x.game+'</b><small>'+new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small></span><strong class="'+(x.result==='win'?'positive':'negative')+'">'+(x.result==='win'?'+':'−')+money(x.payout)+' зв.</strong></div>').join(''):'<div class="history-empty">Здесь появятся результаты твоих демо-раундов.</div>';
+ if($('historyList'))$('historyList').innerHTML=history.length?history.slice(0,12).map(x=>'<div class="history-row"><span class="history-status '+x.result+'"></span><span class="history-copy"><b>'+(gameTitles[x.game]||x.game||'Раунд')+'</b><small>'+new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small></span><strong class="'+(x.result==='win'?'positive':'negative')+'">'+(x.result==='win'?'+':'−')+money(x.payout)+' зв.</strong></div>').join(''):'<div class="history-empty">Здесь появятся результаты твоих демо-раундов.</div>';
 }
 function toast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 const gameGlyphs={mines:'💣',rocket:'🚀',cow:'🐮',plinko:'🎯',wheel:'🎡',coin:'🪙',dice:'🎲',slots:'🎰',blackjack:'🃏'};
