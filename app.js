@@ -18,10 +18,7 @@ function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY));if(
 function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state))}catch(e){}renderStats()}
 function renderStats(){if($('balance'))$('balance').textContent=money(state.balance);if($('profileBalance'))$('profileBalance').textContent=money(state.balance)+' зв.';if($('roundCount'))$('roundCount').textContent=state.rounds}
 function toast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
-const artGames=new Set();
 const gameGlyphs={mines:'💣',rocket:'🚀',cow:'🐮',plinko:'🎯',wheel:'🎡',coin:'🪙',dice:'🎲',slots:'🎰',blackjack:'🃏'};
-const artSources={rocket:'/assets/dodep-game-art.webp',cow:'/assets/dodep-game-art.webp',coin:'/assets/dodep-game-art.webp',dice:'/assets/dodep-game-art.webp'};
-const artPositions={rocket:'50% 0%',cow:'100% 0%',coin:'100% 50%',dice:'0% 100%'};
 function card(g){return '<button class="game-card" data-game="'+g.id+'" style="--card-a:'+g.colors[0]+';--card-b:'+g.colors[1]+';--glow:'+g.colors[2]+'"><span class="game-label">'+g.label+' / DEMO</span><span class="game-art game-art-glyph" role="img" aria-label="'+g.name+'">'+(gameGlyphs[g.id]||'🎮')+'</span><span class="game-name">'+g.name+'</span><span class="game-sub">'+g.sub+'</span><span class="game-tag">'+g.tag+'</span></button>'}
 function renderGames(filter='all'){const list=games.filter(g=>filter==='all'||g.group===filter);if($('allGames'))$('allGames').innerHTML=list.map(card).join('');if($('featuredGames'))$('featuredGames').innerHTML=games.slice(0,4).map(card).join('')}
 function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});renderStats()}
