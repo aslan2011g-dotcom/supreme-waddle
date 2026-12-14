@@ -80,3 +80,22 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 .coin{background-color:transparent!important;mix-blend-mode:normal;}
 .hero-crystal{background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Diamond_Icon_Transparent.png')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;}
 .rocket-stage{overflow:hidden;}
+
+/* Dice: external raster die, animated tumble, clear settled result. */
+.dice-stage{position:relative;display:grid;place-items:center;width:180px;height:160px;margin:18px auto 8px;perspective:700px}
+.dice-image{display:block;width:142px;height:142px;object-fit:contain;filter:drop-shadow(0 16px 18px #0007);transform:rotate(-12deg);background:transparent}
+.dice-stage.rolling .dice-image{animation:diceTumble 1.2s cubic-bezier(.2,.72,.24,1) both}
+.dice-stage.rolling .dice-roll-glow{animation:diceGlow 1.2s ease-out both}
+.dice-stage.landed .dice-image{transform:rotate(0) scale(1.02);transition:transform .2s ease-out}
+.dice-roll-glow{position:absolute;inset:15px;border-radius:50%;background:radial-gradient(circle,#8bdcff35,transparent 68%);opacity:0;pointer-events:none}
+.dice-face{min-height:38px;margin:8px auto 4px;border:0;background:transparent;color:#fff;font-size:30px;font-weight:900;box-shadow:none;text-align:center}
+.dice-face:not(:empty){text-shadow:0 4px 20px #0008}
+.dice-stage.rolling+.dice-face{color:#8be7ff}
+@keyframes diceTumble{0%{transform:translateY(-28px) rotate(-18deg) rotateX(0) scale(.8)}18%{transform:translateY(8px) rotate(110deg) rotateX(160deg) scale(1.08)}38%{transform:translateY(-18px) rotate(260deg) rotateX(320deg) scale(.96)}58%{transform:translateY(7px) rotate(430deg) rotateX(500deg) scale(1.06)}78%{transform:translateY(-5px) rotate(565deg) rotateX(650deg) scale(.98)}100%{transform:translateY(0) rotate(710deg) rotateX(720deg) scale(1)}}
+@keyframes diceGlow{0%{opacity:0;transform:scale(.55)}35%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.dice-stage.rolling .dice-image,.dice-stage.rolling .dice-roll-glow{animation:none!important}}
+/* Cow illustration: use a clean, transparent raster cutout with a stable walking area. */
+.cow-character{left:8%;bottom:22px;width:94px;height:112px;object-fit:contain;object-position:center bottom;display:block;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 8px 9px #0007);transition:left .38s cubic-bezier(.2,.8,.2,1);z-index:3}
+.cow-character:before,.cow-character:after{display:none!important;content:none!important}
+.cow-hop{animation:cowHop .42s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:600px){.cow-character{width:78px;height:98px;bottom:22px}}
