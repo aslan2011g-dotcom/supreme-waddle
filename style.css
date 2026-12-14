@@ -527,7 +527,6 @@ button:focus-visible{outline:2px solid #d5b6ff;outline-offset:4px}
 .wheel{box-shadow:0 0 0 8px #d8c28c22,0 0 0 11px #d8c28c66,0 12px 32px #0008,inset 0 0 0 3px #fff4}
 .coin{filter:drop-shadow(0 12px 14px #0008)}
 .dice-image{filter:drop-shadow(0 10px 12px #0007)}
-.slot-reel{border:2px solid #e8d39b;background:linear-gradient(145deg,#fffdf0,#d9d4c2);box-shadow:inset 0 -9px 0 #b8ad91,0 7px 18px #0005}
 .bj-status{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0;padding:9px 12px;border:1px solid #d5bd8050;border-radius:10px;background:#071e19;color:#d9c58f;font-size:8px;font-weight:900;letter-spacing:1px}
 .bj-status b{color:#f5e5b7;font-size:7px}
 .blackjack-table{position:relative;overflow:hidden;min-height:290px;padding:20px 14px;border:7px solid #6f4a2d;border-radius:24px;background:radial-gradient(ellipse at 50% 38%,#16785a 0,#0d563f 52%,#073326 100%);box-shadow:inset 0 0 0 2px #d6b77a66,inset 0 0 45px #001c12aa,0 14px 28px #0008}
@@ -569,3 +568,10 @@ button:focus-visible{outline:2px solid #d5b6ff;outline-offset:4px}
 @keyframes mineGlint{0%{transform:translateX(-110%) rotate(12deg);opacity:0}25%{opacity:1}100%{transform:translateX(110%) rotate(12deg);opacity:0}}
 @media(max-width:420px){.modal-grid.mine-grid{gap:7px;padding:8px}.mine-grid .modal-cell{border-radius:10px}}
 @media(prefers-reduced-motion:reduce){.mine-grid .modal-cell,.mine-grid .modal-cell:after{animation:none!important}}
+
+
+/* Cow game is visible but temporarily unavailable during development. */
+.game-card.is-development{cursor:not-allowed;filter:saturate(.58);opacity:.72}
+.game-card.is-development:hover{transform:none}
+.game-card.is-development:after{content:"";position:absolute;inset:0;border:1px solid #d5bd8055;border-radius:inherit;background:linear-gradient(180deg,#0b102044,#0b102099);pointer-events:none}
+.game-card.is-development .game-label,.game-card.is-development .game-tag{z-index:1}
