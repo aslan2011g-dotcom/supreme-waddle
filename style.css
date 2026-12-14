@@ -99,3 +99,109 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 .cow-character:before,.cow-character:after{display:none!important;content:none!important}
 .cow-hop{animation:cowHop .42s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:600px){.cow-character{width:78px;height:98px;bottom:22px}}
+
+/* DoDEP premium casino visual system — photo-led, responsive, no emoji or inline vector artwork. */
+:root{--bg:#080b0c;--panel:#111716;--panel2:#17211e;--line:#c9a45b25;--text:#f7f3e9;--muted:#a59f91;--pink:#d5b16b;--cyan:#83b8a0;--violet:#c9a45b;--gold:#e7c77f;--green:#73c19b;--radius:18px}
+html{background:#080b0c}
+body{background:radial-gradient(ellipse at 50% -25%,#3a2c17 0,transparent 42%),linear-gradient(180deg,#0b100f,#080b0c 72%);color:var(--text)}
+.ambient{opacity:.12;filter:blur(125px)}
+.ambient-a{background:#b88a3d}.ambient-b{background:#286d54}
+.app-shell{width:min(100%,1280px);padding:0 34px 120px}
+.topbar{height:76px;border-bottom:1px solid #d5b16b22;margin-bottom:30px}
+.brand{font-size:21px;letter-spacing:-.7px}.brand>span:last-child>span{color:#e0bf79}
+.brand-mark{border-radius:11px;background:linear-gradient(145deg,#e7c77f,#8d6427);color:#17130c;box-shadow:0 8px 26px #b88a3d33}
+.demo-chip{border-color:#8fba9c33;color:#9ac8a9;letter-spacing:1.1px}
+.demo-chip i,.eyebrow i{background:#a9c5a8;box-shadow:0 0 10px #9ac8a9}
+.balance{border-color:#d6b66a44;background:#d6b66a0c;border-radius:11px}
+.balance-gem{background:linear-gradient(145deg,#fff1b7,#b88635);filter:none}
+.balance-plus{background:#d8b86f;color:#21190d}
+.avatar{border-color:#d6b66a55;border-radius:11px;background:linear-gradient(145deg,#d8bb79,#795624);color:#1d170d}
+.hero{min-height:410px;padding:48px 50px 48px;border:1px solid #d8b86f33;border-radius:23px;background:linear-gradient(110deg,#141b18 0%,#1d211a 52%,#211b13 100%);box-shadow:0 24px 80px #0008}
+.hero:before{background:linear-gradient(90deg,#0b100f 0%,#0b100fdd 40%,#0b100f22 100%)}
+.eyebrow{color:#d9bd7d;letter-spacing:1.6px}
+.hero h1,.page-intro h1{font-size:clamp(36px,5vw,58px);letter-spacing:-2.2px;line-height:1.07}
+.hero h1 span{background:linear-gradient(90deg,#f1d99c,#c8a35d 55%,#a7c7ad);background-clip:text;color:transparent}
+.hero p,.page-intro p{color:#b4b1a6;font-size:13px;line-height:1.8}
+.primary-btn{border-radius:10px;padding:14px 21px;background:linear-gradient(105deg,#e5c77e,#b38a43 70%,#8d6a35);color:#1b160d;box-shadow:0 9px 26px #b38a4330;font-weight:900}
+.primary-btn:hover{box-shadow:0 13px 30px #b38a4344}
+.secondary-btn{border:1px solid #d2b16b55;border-radius:10px;background:#d2b16b10;color:#e6cd91}
+.hero-meta{color:#b5b09f}.hero-meta b{color:#f4dfaa}
+.hero-art{right:0;top:0;width:54%;height:100%;display:block;overflow:hidden}
+.hero-photo{width:100%;height:100%;object-fit:cover;opacity:.78;filter:saturate(.75) contrast(1.05)}
+.hero-photo-shade{position:absolute;inset:0;background:linear-gradient(90deg,#171d18 0%,#171d1866 28%,#171d1810 100%),linear-gradient(0deg,#171d18aa,transparent 60%)}
+.hero-ring,.hero-crystal,.hero-orbit,.spark{display:none!important}
+.hero-float{right:26px;bottom:30px;border:1px solid #e0c47b66;border-radius:7px;background:#10130fe0;color:#e9cf91;font-size:8px;letter-spacing:1.6px;transform:none}
+.hero-bottom{color:#a39b88}.hero-line{background:linear-gradient(90deg,#d8b86f,#789b82)}
+.section-heading h2{font-size:23px;letter-spacing:-.4px}
+.text-link{color:#dfc27e}
+.game-grid{gap:16px}
+.game-card{min-height:260px;padding:14px;border:1px solid #e0c47b22;border-radius:15px;background:linear-gradient(150deg,var(--card-a),#101714 90%);box-shadow:0 12px 30px #0003}
+.game-card:before{width:160px;height:160px;right:-60px;top:-65px;filter:blur(12px);opacity:.42}
+.game-card:after{background:linear-gradient(180deg,#00000008 0%,#090d0bd9 100%)}
+.game-card:hover{transform:translateY(-4px);border-color:#d8b86f88;box-shadow:0 18px 38px #0007}
+.game-card .game-label{color:#e6cd91;background:#090e0ccf;border:1px solid #d8b86f33;border-radius:5px}
+.game-art{height:145px;margin:9px 0 11px;background-image:var(--game-art);background-size:cover!important;background-position:center!important;border-radius:10px;filter:none;box-shadow:0 8px 25px #0006}
+.game-card[data-game='mines'] .game-art,.game-card[data-game='cow'] .game-art,.game-card[data-game='rocket'] .game-art,.game-card[data-game='coin'] .game-art{background-size:contain!important;background-repeat:no-repeat!important;background-color:#080d0bd9!important}
+.game-card .game-name{font-size:15px;color:#fff4db}
+.game-card .game-sub{color:#c0bcaf;font-size:10px}
+.game-card .game-tag{border-color:#d8b86f44;color:#e0c27d;background:#111713}
+.page-intro{padding:18px 0 10px}
+.page-intro h1{margin-top:12px}
+.filter-row{gap:8px;margin:16px 0 22px}
+.filter{border:1px solid #d8b86f2c;border-radius:8px;background:#111714;color:#b9b3a5}
+.filter.active{border-color:#d8b86f99;background:#d8b86f1c;color:#eed69b}
+.promo-banner{border:1px solid #d8b86f33;border-radius:18px;background:linear-gradient(115deg,#1d2119,#1c261f 55%,#312617);box-shadow:0 16px 40px #0005}
+.promo-banner h3 span{color:#e1c47c}
+.bonus-art b{color:#f1d58f}
+.profile-card,.stat-card,.demo-warning{border-color:#d8b86f24;background:linear-gradient(145deg,#151c18,#101512)}
+.profile-avatar{background:linear-gradient(145deg,#d8b86f,#76552a);color:#1b160d}
+.profile-level{border-color:#d8b86f55;color:#e3c67d}
+.demo-warning{background:#d8b86f0b}.demo-warning b{color:#e5ca8a}
+.bottom-nav{width:min(calc(100% - 28px),520px);border:1px solid #d8b86f3b;border-radius:15px;background:#0d1311f2;box-shadow:0 18px 55px #000c}
+.nav-item{color:#8e978e}.nav-item.active{color:#e7ce91;background:#d8b86f14}
+.nav-icon{display:none!important}.nav-item small{font-size:10px;letter-spacing:.3px}
+.modal{background:#030605dc;backdrop-filter:blur(18px)}
+.modal-box{width:min(100%,560px);max-height:min(92vh,900px);padding:27px;border:1px solid #d8b86f4a;border-radius:18px;background:radial-gradient(circle at 90% 0,#8a6a2a20,transparent 34%),#111815;box-shadow:0 32px 100px #000e}
+.modal-close{border-color:#d8b86f33;background:#d8b86f0d;color:#e8d5a5}
+.modal-title{color:#f4e5c2;letter-spacing:-.6px}
+.modal-desc{color:#b7b2a6}
+.bet-panel{border-color:#d8b86f2d;border-radius:12px;background:#080e0b}
+.bet-panel>label{color:#d4bd87}
+.game-input{border-color:#d8b86f44;background:#090f0c;color:#f4e8cc;border-radius:9px}
+.game-input:focus{outline-color:#d8b86f}
+.bet-presets button{border-color:#d8b86f33;background:#d8b86f0b;color:#e4cf9a;border-radius:7px}
+.bet-presets button:hover{border-color:#e4c879;background:#d8b86f20}
+.modal-result{color:#e8d19b}
+.mine-progress,.cow-meter,.rocket-readout{color:#e6d3a6}
+.modal-grid .modal-cell{border-color:#d8b86f3d;background:linear-gradient(145deg,#1a2821,#111a16)}
+.modal-cell.safe{background:linear-gradient(145deg,#285b43,#183b2d);border-color:#77c49a}
+.modal-cell.mine{background:linear-gradient(145deg,#702c30,#3d1c20)}
+.rocket-stage{border:1px solid #d8b86f42;border-radius:14px;background:radial-gradient(ellipse at 50% 20%,#2c3d36,#101a1b 68%)}
+.rocket-stage:after{background:linear-gradient(90deg,#d8b86f,#8bc5a2)}
+.cow-field{border:1px solid #d8b86f3b;border-radius:13px;background:linear-gradient(180deg,#1c3437,#17271f)}
+.cow-field:before{background:linear-gradient(180deg,#3b805e,#1c4c38)}
+.cow-track{background:#e2d4a866}.cow-track i{background:#e8ca80}
+.plinko-board{border-color:#d8b86f33;background:linear-gradient(#1b2b26,#101713)}
+.plinko-peg{background:#c9b57e;box-shadow:0 0 8px #d8b86f55}
+.plinko-bins span{border-color:#d8b86f33;color:#e4ce96}
+.wheel{border:8px solid #b18b49;box-shadow:0 0 0 4px #392d19,0 18px 45px #0009}
+.wheel-pointer{filter:drop-shadow(0 2px 4px #000)}
+.coin-wrap{padding:12px}
+.coin{filter:drop-shadow(0 14px 24px #0009)}
+.dice-stage{border-radius:16px;background:radial-gradient(circle,#26352b,#101815 70%);border:1px solid #d8b86f2c}
+.slot-reel{border-color:#d8b86f55;background:linear-gradient(#fff0c8,#c9a45b);color:#2c2110}
+.blackjack-table{border:1px solid #c9a45b55;border-radius:14px;background:radial-gradient(ellipse at center,#1d6746,#0d3325 75%)}
+.playing-card{border:1px solid #d5c9ad;border-radius:8px;box-shadow:0 8px 15px #0006}
+.primary-btn.wide{width:100%}
+button:disabled{opacity:.55}
+:focus-visible{outline-color:#e4c77e!important}
+@media(max-width:850px){.app-shell{padding-left:22px;padding-right:22px}.game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-art{width:52%;opacity:.8}.hero-copy{max-width:60%}}
+@media(max-width:600px){
+ .app-shell{padding:0 14px 105px}.topbar{height:66px;margin-bottom:18px}.top-actions{gap:7px}.demo-chip{font-size:7px;padding:6px 7px}.balance{height:38px;gap:6px;padding-left:9px}.avatar{width:35px;height:35px}
+ .hero{min-height:410px;padding:32px 22px 48px;border-radius:17px}.hero-copy{max-width:100%;position:relative;z-index:3}.hero h1{font-size:38px;max-width:320px}.hero p{max-width:300px}.hero-art{width:100%;height:100%;opacity:.28}.hero-photo-shade{background:linear-gradient(90deg,#111914dd,#11191455),linear-gradient(0deg,#111914aa,transparent)}.hero-float{right:16px;bottom:20px;font-size:7px}.hero-bottom{left:22px;right:22px;bottom:14px}
+ .section-heading h2{font-size:21px}.game-grid{gap:10px}.game-card{min-height:220px;padding:10px;border-radius:12px}.game-art{height:112px;margin:8px 0}.game-card .game-name{font-size:13px}.game-card .game-sub{font-size:9px;min-height:27px}.game-card .game-tag{font-size:7px}
+ .page-intro h1{font-size:37px}.filter-row{overflow:auto;white-space:nowrap;padding-bottom:4px}.filter{flex:0 0 auto}
+ .modal{align-items:flex-end;padding:0}.modal-box{width:100%;max-height:92dvh;border-radius:19px 19px 0 0;padding:24px 17px calc(22px + env(safe-area-inset-bottom));border-bottom:0}
+ .bottom-nav{bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 24px)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
