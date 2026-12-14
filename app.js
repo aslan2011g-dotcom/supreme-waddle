@@ -21,9 +21,9 @@ function toast(message){const el=$('toast');if(!el)return;el.textContent=message
 const artGames=new Set(['rocket','cow','coin','dice']);
 const artSources={rocket:'/assets/dodep-game-art.webp',cow:'/assets/dodep-game-art.webp',coin:'/assets/dodep-game-art.webp',dice:'/assets/dodep-game-art.webp'};
 const artPositions={rocket:'50% 0%',cow:'100% 0%',coin:'100% 50%',dice:'0% 100%'};
-function card(g){const image=artSources[g.id]||artSources.mines;return '<button class="game-card" data-game="'+g.id+'" style="--card-a:'+g.colors[0]+';--card-b:'+g.colors[1]+';--glow:'+g.colors[2]+';--game-art:url(function card(g){const hasArt=artGames.has(g.id);const image=hasArt?' style="--game-art:url('+artSources[g.id]+');--art-position:'+artPositions[g.id]+'"':'';return '<button class="game-card" data-game="'+g.id+'" style="--card-a:'+g.colors[0]+';--card-b:'+g.colors[1]+';--glow:'+g.colors[2]+'"><span class="game-label">'+g.label+' / DEMO</span>'+(hasArt?'<span class="game-art" role="img" aria-label="Иллюстрация: '+g.name+'"'+image+'></span>':'<span class="game-art game-art-empty" aria-hidden="true"></span>')+'<span class="game-name">'+g.name+'</span><span class="game-sub">'+g.sub+'</span><span class="game-tag">'+g.tag+'</span></button>'}
+function card(g){const hasArt=artGames.has(g.id);const image=hasArt?' style="--game-art:url('+artSources[g.id]+');--art-position:'+artPositions[g.id]+'"':'';return '<button class="game-card" data-game="'+g.id+'" style="--card-a:'+g.colors[0]+';--card-b:'+g.colors[1]+';--glow:'+g.colors[2]+'"><span class="game-label">'+g.label+' / DEMO</span>'+(hasArt?'<span class="game-art" role="img" aria-label="Иллюстрация: '+g.name+'"'+image+'></span>':'<span class="game-art game-art-empty" aria-hidden="true"></span>')+'<span class="game-name">'+g.name+'</span><span class="game-sub">'+g.sub+'</span><span class="game-tag">'+g.tag+'</span></button>'}
 function renderGames(filter='all'){const list=games.filter(g=>filter==='all'||g.group===filter);if($('allGames'))$('allGames').innerHTML=list.map(card).join('');if($('featuredGames'))$('featuredGames').innerHTML=games.slice(0,4).map(card).join('')}
-=page));window.scrollTo({top:0,behavior:'smooth'});renderStats()}
+function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});renderStats()}
 function openModal(html){$('modalContent').innerHTML=html;$('modal').classList.add('open');$('modal').setAttribute('aria-hidden','false')}
 function closeModal(){if(raf){cancelAnimationFrame(raf);raf=null}if(gameTimer){clearTimeout(gameTimer);gameTimer=null}if(activeRound&&Number.isFinite(activeRound.bet)){state.balance+=activeRound.bet;save();toast('Раунд отменён — ставка возвращена')}activeRound=null;$('modal').classList.remove('open');$('modal').setAttribute('aria-hidden','true')}
 function betMarkup(){return '<div class="bet-panel"><label for="bet">СТАВКА · ДЕМО-ЗВЁЗДЫ</label><div class="modal-controls"><input class="game-input" id="bet" type="number" min="10" max="500" step="10" value="50" aria-label="Ставка в демо-звёздах"><button class="primary-btn" id="startGame">Играть · 50 зв.</button></div><div class="bet-presets"><button type="button" data-bet="10">10</button><button type="button" data-bet="50">50</button><button type="button" data-bet="100">100</button><button type="button" data-bet="max">MAX</button><span>мин. 10 · макс. 500</span></div></div>'}
@@ -48,8 +48,7 @@ function cow(){
   activeRound={type:'cow',bet,step:0,tiles,breakAt};
   $('startGame').disabled=true;$('cowStep').disabled=false;$('cowCash').disabled=true;
   $('cowMult').textContent='x1.00';$('cowStatus').textContent='Выбери следующую плитку';
-  $('cowCharacter').className='cow-character';
-  $('cowCharacter').style.left='9%';
+  $('cowCharacter').className='cow-character';$('cowCharacter').style.left='9%';
   $('cowTiles').innerHTML=tiles.map((t,i)=>'<div class="cow-tile" data-tile="'+i+'"><span>'+t.mult.toFixed(2)+'x</span><i></i></div>').join('');
   $('cowStep').onclick=()=>{
    if(!activeRound||activeRound.type!=='cow')return;
@@ -57,18 +56,17 @@ function cow(){
    if(!tile||!el)return;
    if(tile.broken){
     el.classList.add('broken');$('cowCharacter').classList.add('cow-fall');
-    $('cowStatus').textContent='Плитка сломалась! Коровка упала';
-    $('cowMult').textContent='ПРОВАЛ';$('cowStep').disabled=true;$('cowCash').disabled=true;$('startGame').disabled=false;
+    $('cowStatus').textContent='Плитка сломалась! Коровка упала';$('cowMult').textContent='ПРОВАЛ';
+    $('cowStep').disabled=true;$('cowCash').disabled=true;$('startGame').disabled=false;
     activeRound=null;toast('Плитка проломилась — ставка потеряна');return;
    }
    tile.done=true;el.classList.add('passed');activeRound.step++;
-   const mult=tile.mult;
    $('cowCharacter').style.left='calc(9% + '+(index*11.3)+'%)';
    $('cowCharacter').classList.remove('cow-hop');void $('cowCharacter').offsetWidth;$('cowCharacter').classList.add('cow-hop');
-   $('cowMult').textContent='x'+mult.toFixed(2);
-   $('cowStatus').textContent='Плитка '+activeRound.step+' · выплата '+money(bet*mult)+' зв.';
+   $('cowMult').textContent='x'+tile.mult.toFixed(2);
+   $('cowStatus').textContent='Плитка '+activeRound.step+' · выплата '+money(bet*tile.mult)+' зв.';
    $('cowCash').disabled=false;
-   if(activeRound.step>=tiles.length){const win=bet*mult;activeRound=null;$('cowStep').disabled=true;$('cowCash').disabled=true;$('startGame').disabled=false;settle(win,'Коровка прошла все плитки!');}
+   if(activeRound.step>=tiles.length){const win=bet*tile.mult;activeRound=null;$('cowStep').disabled=true;$('cowCash').disabled=true;$('startGame').disabled=false;settle(win,'Коровка прошла все плитки!');}
   };
   $('cowCash').onclick=()=>{
    if(!activeRound||!activeRound.step)return;
