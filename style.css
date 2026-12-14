@@ -511,3 +511,6 @@ button:focus-visible{outline:2px solid #d5b6ff;outline-offset:4px}
 @keyframes rocketModelBreak{to{transform:rotate(72deg) scale(.8);opacity:0}}
 @media(max-width:600px){.rocket-ship{width:82px;height:128px}.rocket-body{transform:scale(.91);transform-origin:top left}.rocket-fin{transform:scale(.91);transform-origin:top left}.rocket-flame{transform:scale(.91);transform-origin:top center}}
 @media(prefers-reduced-motion:reduce){.rocket-model,.rocket-flame{animation:none!important}}
+
+/* Remove the separate background trail; keep the rocket's own engine flame */
+.rocket-trail{display:none!important;opacity:0!important;visibility:hidden!important}
