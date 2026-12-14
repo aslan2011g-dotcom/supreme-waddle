@@ -6,11 +6,10 @@ let state=loadState(),toastTimer=null,raf=null,gameTimer=null,activeRound=null,b
 const games=[
  {id:'mines',name:'Мины',sub:'Открывай клетки и повышай множитель',label:'CLASSIC',tag:'TACTIC',group:'classic',colors:['#33205d','#171d3b','#b46cff']},
  {id:'rocket',name:'Ракетка',sub:'Успей зафиксировать растущий множитель',label:'CRASH',tag:'REACTION',group:'skill',colors:['#173c62','#121c39','#49d8ed']},
- {id:'cow',name:'Коровка',sub:'Рискни следующим шагом или забери выигрыш',label:'STEPS',tag:'RISK',group:'skill',colors:['#24564d','#172e42','#61e5b3']},
+ {id:'cow',name:'Коровка',sub:'Игра временно закрыта',label:'STEPS',tag:'RISK',group:'skill',status:'development',colors:['#24564d','#172e42','#61e5b3']},
  {id:'wheel',name:'Колесо',sub:'Испытай удачу на колесе множителей',label:'SPIN',tag:'LUCK',group:'luck',colors:['#67324d','#30204e','#ffbd63']},
  {id:'coin',name:'Монетка',sub:'Выбери сторону и дождись результата',label:'FLIP',tag:'QUICK',group:'classic',colors:['#705022','#352344','#ffd36e']},
  {id:'dice',name:'Кости',sub:'Бросай кубик и получай множитель',label:'ROLL',tag:'CLASSIC',group:'classic',colors:['#214c76','#17223e','#6fe0ed']},
- {id:'slots',name:'Слоты',sub:'Собери выигрышную комбинацию',label:'REELS',tag:'ARCADE',group:'luck',colors:['#6d2d55','#2b1d49','#ff7eb9']},
  {id:'blackjack',name:'Блэкджек',sub:'Сыграй против дилера и приблизься к 21',label:'21',tag:'CARDS',group:'classic',colors:['#1b6354','#16353e','#6de2b1']}
 ];
 function loadState(){try{const s=JSON.parse(localStorage.getItem(STORE_KEY));if(s&&Number.isFinite(s.balance))return{balance:1000,bonus:false,rounds:0,history:[],...s}}catch(e){}return{balance:1000,bonus:false,rounds:0,history:[]}}
@@ -20,15 +19,15 @@ function renderStats(){
  if($('profileBalance'))$('profileBalance').textContent=money(state.balance)+' зв.';
  if($('roundCount'))$('roundCount').textContent=state.rounds;
  const history=Array.isArray(state.history)?state.history:[];
- const gameTitles={mines:'Мины',rocket:'Ракетка',cow:'Коровка',wheel:'Колесо',coin:'Монетка',dice:'Кости',slots:'Слоты',blackjack:'Блэкджек'};
+ const gameTitles={mines:'Мины',rocket:'Ракетка',cow:'Коровка',wheel:'Колесо',coin:'Монетка',dice:'Кости',blackjack:'Блэкджек'};
  if($('winCount'))$('winCount').textContent=history.filter(x=>x.result==='win').length;
  if($('lossCount'))$('lossCount').textContent=history.filter(x=>x.result==='loss').length;
  if($('payoutTotal'))$('payoutTotal').textContent=money(history.reduce((n,x)=>n+(x.payout||0),0))+' зв.';
  if($('historyList'))$('historyList').innerHTML=history.length?history.slice(0,12).map(x=>'<div class="history-row"><span class="history-status '+x.result+'"></span><span class="history-copy"><b>'+(gameTitles[x.game]||x.game||'Раунд')+'</b><small>'+new Date(x.at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</small></span><strong class="'+(x.result==='win'?'positive':'negative')+'">'+(x.result==='win'?'+':'−')+money(x.payout)+' зв.</strong></div>').join(''):'<div class="history-empty">Здесь появятся результаты твоих демо-раундов.</div>';
 }
 function toast(message){const el=$('toast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
-const gameGlyphs={mines:'💣',rocket:'🚀',cow:'🐮',wheel:'🎡',coin:'🪙',dice:'🎲',slots:'🎰',blackjack:'🃏'};
-function card(g){return '<button class="game-card" data-game="'+g.id+'" style="--card-a:'+g.colors[0]+';--card-b:'+g.colors[1]+';--glow:'+g.colors[2]+'"><span class="game-label">'+g.label+' / DEMO</span><span class="game-art game-art-glyph" role="img" aria-label="'+g.name+'">'+(gameGlyphs[g.id]||'🎮')+'</span><span class="game-name">'+g.name+'</span><span class="game-sub">'+g.sub+'</span><span class="game-tag">'+g.tag+'</span></button>'}
+const gameGlyphs={mines:'💣',rocket:'🚀',cow:'🐮',wheel:'🎡',coin:'🪙',dice:'🎲',blackjack:'🃏'};
+function card(g){const dev=g.status==='development';return '<button class="game-card'+(dev?' is-development':'')+'" data-game="'+g.id+'" '+(dev?'disabled aria-disabled="true"':'')+' style="--card-a:'+g.colors[0]+';--card-b:'+g.colors[1]+';--glow:'+g.colors[2]+'"><span class="game-label">'+(dev?'НА ДОРАБОТКЕ':g.label+' / DEMO')+'</span><span class="game-art game-art-glyph" role="img" aria-label="'+g.name+'">'+(gameGlyphs[g.id]||'🎮')+'</span><span class="game-name">'+g.name+'</span><span class="game-sub">'+(dev?'Игра временно закрыта':g.sub)+'</span><span class="game-tag">'+(dev?'COMING SOON':g.tag)+'</span></button>'}
 function renderGames(filter='all'){const list=games.filter(g=>filter==='all'||g.group===filter);if($('allGames'))$('allGames').innerHTML=list.map(card).join('');if($('featuredGames'))$('featuredGames').innerHTML=games.slice(0,4).map(card).join('')}
 function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===page));window.scrollTo({top:0,behavior:'smooth'});renderStats()}
 function openModal(html){$('modalContent').innerHTML=html;$('modal').classList.add('open');$('modal').setAttribute('aria-hidden','false')}
@@ -58,7 +57,7 @@ function settle(win,message){
 }
 function header(id,title,desc){return '<div class="eyebrow">'+id+' / DEMO ARENA</div><h2 class="modal-title">'+title+'</h2><p class="modal-desc">'+desc+'</p>'}
 function startGame(id){
- if(id==='mines')return mines();if(id==='rocket')return rocket();if(id==='cow')return cow();if(id==='wheel')return wheel();if(id==='coin')return coin();if(id==='dice')return dice();if(id==='slots')return slots();if(id==='blackjack')return blackjack();
+ if(id==='mines')return mines();if(id==='rocket')return rocket();if(id==='cow')return toast('Коровка закрыта на доработку');if(id==='wheel')return wheel();if(id==='coin')return coin();if(id==='dice')return dice();if(id==='blackjack')return blackjack();
 }
 function mines(){
  openModal(header('01','Мины','Поле 4×4. Открывай безопасные плитки, избегай мин и забирай выигрыш вовремя.')+betMarkup()+
@@ -258,7 +257,6 @@ function dice(){
   },1250);
  };
 }
-function slots(){openModal(header('08','Слоты','Запусти три барабана. Три одинаковых символа — x8, две пары — x1.5.')+betMarkup()+'<div class="slot-reels"><div class="slot-reel"></div><div class="slot-reel"></div><div class="slot-reel"></div></div><div class="modal-result" id="slotResult">Готов к запуску</div><button class="primary-btn wide" id="spinSlots">Крутить барабаны</button>');$('spinSlots').onclick=()=>{const bet=takeBet();if(!bet)return;activeRound={type:'slots',bet};$('spinSlots').disabled=true;const reels=[...document.querySelectorAll('.slot-reel')],symbols=['7','BAR','GEM','COIN','WILD'];reels.forEach(x=>x.classList.add('spin'));gameTimer=setTimeout(()=>{if(!reels[0].isConnected||!activeRound)return;const result=reels.map(()=>symbols[Math.floor(Math.random()*symbols.length)]);reels.forEach((x,i)=>{x.classList.remove('spin');x.textContent=result[i]});const mult=result.every(x=>x===result[0])?8:result.some((x,i)=>result.indexOf(x)!==i)?1.5:0,win=bet*mult;$('slotResult').textContent=mult?'Комбинация x'+mult+' · '+money(win)+' зв.':'Нет комбинации';$('spinSlots').disabled=false;gameTimer=null;settle(win,win?'Комбинация собрана!':'Попробуй ещё один спин')},1100)}}
 function blackjack(){
  openModal(header('08','Блэкджек','Классический стол 21: дилер держит закрытую карту, можно добрать, остановиться или удвоить ставку.')+betMarkup()+
  '<div class="bj-status"><span id="bjMessage">СТОЛ ОЖИДАЕТ ИГРОКА</span><b>BLACKJACK PAYS 3:2</b></div>'+
@@ -294,7 +292,7 @@ function score(cards){let s=cards.reduce((a,b)=>a+b.value,0),aces=cards.filter(x
 function cardRow(cards,hideHole=false){return cards.map((c,i)=>hideHole&&i===1?'<div class="playing-card face-down" aria-label="Закрытая карта дилера"><span>DoDEP</span></div>':'<div class="playing-card '+('HD'.includes(c.suit)?'red':'')+'"><b>'+c.rank+'</b><small>'+({S:'♠',H:'♥',D:'♦',C:'♣'}[c.suit]||c.suit)+'</small><i>'+({S:'♠',H:'♥',D:'♦',C:'♣'}[c.suit]||c.suit)+'</i></div>').join('')}
 function drawHands(reveal){const r=activeRound;if(!r)return;$('playerCards').innerHTML=cardRow(r.player);$('playerScore').textContent=score(r.player);$('dealerCards').innerHTML=cardRow(r.dealer,!reveal);$('dealerScore').textContent=reveal?score(r.dealer):'Открытая карта: '+r.dealer[0].rank}
 function finishBJ(stand){if(!activeRound||activeRound.type!=='blackjack'||activeRound.done)return;const r=activeRound;if(stand&&score(r.player)<=21){while(score(r.dealer)<17)r.dealer.push(drawCard())}const p=score(r.player),d=score(r.dealer),natural=r.player.length===2&&p===21,dealerNatural=r.dealer.length===2&&d===21,win=p>21?0:natural&&dealerNatural?r.bet:natural?Math.floor(r.bet*2.5):dealerNatural?0:d>21||p>d?r.bet*2:p===d?r.bet:0;r.done=true;drawHands(true);$('hit').disabled=$('stand').disabled=$('double').disabled=true;$('startGame').disabled=false;const msg=p>21?'Перебор':natural&&!dealerNatural?'Блэкджек! Выплата 3:2':dealerNatural&&natural?'У дилера тоже блэкджек — ничья':d>21||p>d?'Ты выиграл!':p===d?'Ничья':'Дилер сильнее';$('bjMessage').textContent=msg.toUpperCase();$('bjTotal').textContent='ТВОЯ СУММА: '+p+' · ДИЛЕР: '+d;$('playerScore').textContent=p;settle(win,msg+(win?' · +'+money(win)+' зв.':''))}
-function openGame(id){const g=games.find(x=>x.id===id);if(!g)return;startGame(id)}
+function openGame(id){const g=games.find(x=>x.id===id);if(!g)return;if(g.status==='development'){toast('Коровка закрыта на доработку');return}startGame(id)}
 document.addEventListener('click',e=>{const preset=e.target.closest('[data-bet]');if(preset){const input=$('bet');if(input)input.value=preset.dataset.bet==='max'?Math.min(500,state.balance):preset.dataset.bet;return}const p=e.target.closest('[data-page]');if(p){navigate(p.dataset.page);return}const g=e.target.closest('[data-game]');if(g){openGame(g.dataset.game);return}const f=e.target.closest('[data-filter]');if(f){document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===f));renderGames(f.dataset.filter);return}});
 $('modalClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 $('dailyBonus').onclick=()=>{if(state.bonus)return toast('Бонус уже получен');state.bonus=true;state.balance+=100;save();$('dailyBonus').disabled=true;$('dailyBonus').textContent='Бонус получен ✓';toast('+100 демо-звёзд')};
