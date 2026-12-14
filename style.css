@@ -55,8 +55,8 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 @media(max-width:420px){.bet-presets{gap:5px}.bet-presets button{min-width:38px;padding:7px 8px}.bet-presets span{font-size:7px}}
 
 /* Raster game artwork loaded from a third-party PNG sprite sheet. */
-.game-art{display:block;width:100%;height:118px;background-image:url('https://e7.pngegg.com/pngimages/387/398/png-clipart-casino-gambling-playing-card-icon-gambling-elements-collection-game-photography.png');background-repeat:no-repeat;background-size:300% 300%;background-position:var(--sprite-x,50%) var(--sprite-y,50%);filter:drop-shadow(0 14px 12px #0007);border-radius:12px;}
-.game-art svg{display:none!important}.hero-crystal{background-image:url('https://e7.pngegg.com/pngimages/387/398/png-clipart-casino-gambling-playing-card-icon-gambling-elements-collection-game-photography.png');background-repeat:no-repeat;background-size:300% 300%;background-position:50% 50%;filter:drop-shadow(0 20px 30px #0008);}
+.game-art{display:block;width:100%;height:118px;background-image:var(--game-art);background-repeat:no-repeat;background-size:contain;background-position:center;background-color:transparent;filter:drop-shadow(0 14px 12px #0007);border-radius:12px;}
+.game-art svg{display:none!important}.hero-crystal{background-image:url('https://tryonr.com/images/ideogram-4-0/ideogram-4-0-transparent-background-png.webp');background-repeat:no-repeat;background-size:contain;background-position:center;filter:drop-shadow(0 20px 30px #0008);}
 .hero-crystal svg{display:none!important}
 .playing-card small{font-family:inherit;font-size:13px;font-weight:900;letter-spacing:1px}
 
