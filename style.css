@@ -68,7 +68,7 @@ button:disabled{cursor:not-allowed!important;filter:saturate(.6)}
 
 /* Corrected raster artwork: keep image subjects isolated and never stretch them into checkerboard tiles. */
 .game-art{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;background-color:transparent!important;}
-.game-card[data-game='plinko'] .game-art,.game-card[data-game='slots'] .game-art,.game-card[data-game='blackjack'] .game-art{background-size:cover!important;background-position:center!important;border-radius:12px;}
+
 .rocket-ship{width:82px;height:110px;object-fit:contain;object-position:center;background:transparent!important;mix-blend-mode:normal;}
 .cow-character{background:transparent!important;mix-blend-mode:normal;}
 .coin{background-color:transparent!important;mix-blend-mode:normal;}
