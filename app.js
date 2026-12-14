@@ -1,6 +1,6 @@
-* DoDEP Collectibles DEMO. 25 demo-подарков. Обычные — без фона; NFT-экземпляры — с фоном. Апгрейд в демо помечает предмет как NFT, это не реальный статус Telegram/блокчейна. */
+/* DoDEP Collectibles DEMO. 25 demo-подарков. Обычные — без фона; NFT-экземпляры — с фоном. Апгрейд в демо помечает предмет как NFT, это не реальный статус Telegram/блокчейна. */
 'use strict';
-const STORE_KEY='dodep_collectibles_v5';
+const STORE_KEY='dodep_games_v6';
 const names=['Сердце','Мишка','Роза','Торт','Букет','Подарок','Печенье-сердечко','Праздничный фонтан','Желейный зайчик','Домашний торт','Пряное вино','Шапка Санты','Цветок сакуры','Календарь','Снежный шар','Кролик','Карамелька','Клубничка','Звёздочка','Кубок','Ракета','Кольцо','Алмаз','Золотая рыбка','Котёнок'];
 const emojis=['❤️','🧸','🌹','🎂','💐','🎁','🍪','🎇','🐰','🍰','🍷','🎅','🌸','📅','❄️','🐇','🍬','🍓','⭐','🏆','🚀','💍','💎','🐠','🐱'];
 const palettes=[['#ff7eb6','#7137a8'],['#ffb86b','#a63f61'],['#70d6ff','#3e4cb4'],['#8df0c0','#287c78'],['#ffe28a','#a65a25'],['#a9a7ff','#513c94'],['#ffb6df','#a23f86'],['#c8f6ff','#397a9b']];
@@ -83,8 +83,6 @@ function render(){
   put('profileCases',state.opened);
   const bonus=document.getElementById('dailyBonus');
   if(bonus){bonus.disabled=state.bonus;bonus.textContent=state.bonus?'Бонус получен ✓':'Получить бонус ＋'}
-  renderCases();
-  renderCatalog();
   renderInventory();
 }
 function renderCases(){
@@ -114,7 +112,7 @@ function navigate(p){
   document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
   document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
   window.scrollTo({top:0,behavior:'smooth'});
-  if(p==='upgrade'||p==='profile')renderInventory();
+  if(p==='profile')renderInventory();
 }
 function openModal(html){
   const e=document.getElementById('modalContent'),m=document.getElementById('modal');
